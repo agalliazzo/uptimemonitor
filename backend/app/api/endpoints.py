@@ -1,0 +1,283 @@
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
+from sqlalchemy.orm import Session
+from typing import List
+from jose import jwt, JWTError
+from backend.app.db.session import get_db
+from sqlalchemy import or_
+from backend.app.models.models import Service, ServiceCheck, User, Configuration, Team, ServiceVisibility
+from backend.app.schemas import schemas
+from backend.app.services.docker_manager import docker_service
+from backend.app.core import security
+from datetime import timedelta
+
+import logging
+
+logger = logging.getLogger("uptime-monitor")
+router = APIRouter()
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/login/access-token")
+
+def get_current_user(db: Session = Depends(get_db), token: str = Depends(oauth2_scheme)):
+    print(f"DEBUG: Validating token: {token[:10]}...")
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Could not validate credentials",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    try:
+        payload = jwt.decode(token, security.SECRET_KEY, algorithms=[security.ALGORITHM])
+        username: str = payload.get("sub")
+        print(f"DEBUG: Token payload username: {username}")
+        if username is None:
+            raise credentials_exception
+        token_data = schemas.TokenData(username=username)
+    except JWTError as e:
+        print(f"DEBUG: JWT Decode Error: {str(e)}")
+        raise credentials_exception
+    user = db.query(User).filter(User.username == token_data.username).first()
+    if user is None:
+        print(f"DEBUG: User not found in DB: {token_data.username}")
+        raise credentials_exception
+    print(f"DEBUG: User authenticated: {user.username}")
+    return user
+
+@router.post("/login/access-token", response_model=schemas.Token)
+def login_access_token(db: Session = Depends(get_db), form_data: OAuth2PasswordRequestForm = Depends()):
+    user = db.query(User).filter(User.username == form_data.username).first()
+    if not user or not security.verify_password(form_data.password, user.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    access_token_expires = timedelta(minutes=security.ACCESS_TOKEN_EXPIRE_MINUTES)
+    return {
+        "access_token": security.create_access_token(
+            user.username, expires_delta=access_token_expires
+        ),
+        "token_type": "bearer",
+    }
+
+@router.post("/worker/check", response_model=schemas.ServiceCheck)
+def create_service_check_from_worker(check: schemas.ServiceCheckCreate, db: Session = Depends(get_db)):
+    db_check = ServiceCheck(**check.model_dump())
+    db.add(db_check)
+    db.commit()
+    return db_check
+
+@router.post("/check", response_model=schemas.ServiceCheck)
+def create_service_check(check: schemas.ServiceCheckCreate, db: Session = Depends(get_db)):
+    db_check = ServiceCheck(**check.model_dump())
+    db.add(db_check)
+    db.commit()
+    return db_check
+
+def get_current_user_optional(db: Session = Depends(get_db), token: str = Depends(oauth2_scheme)):
+    try:
+        payload = jwt.decode(token, security.SECRET_KEY, algorithms=[security.ALGORITHM])
+        username: str = payload.get("sub")
+        if username is None:
+            return None
+        user = db.query(User).filter(User.username == username).first()
+        return user
+    except:
+        return None
+
+@router.get("/services", response_model=List[schemas.Service])
+def get_services(db: Session = Depends(get_db), current_user: User = Depends(get_current_user_optional)):
+    query = db.query(Service)
+    if current_user:
+        # Se loggato: PUBLIC OR OWNER OR (TEAM AND SAME TEAM)
+        team_filter = []
+        if current_user.team_id:
+            team_filter = [
+                (Service.visibility == ServiceVisibility.TEAM) & 
+                (Service.owner_id.in_(
+                    db.query(User.id).filter(User.team_id == current_user.team_id)
+                ))
+            ]
+        
+        query = query.filter(
+            or_(
+                Service.visibility == ServiceVisibility.PUBLIC,
+                Service.owner_id == current_user.id,
+                *team_filter
+            )
+        )
+    else:
+        # Se non loggato: solo PUBLIC
+        query = query.filter(Service.visibility == ServiceVisibility.PUBLIC)
+    
+    services = query.all()
+    return services
+
+@router.get("/services/{service_id}/checks", response_model=List[schemas.ServiceCheck])
+def get_service_checks(service_id: int, range: str = "1h", db: Session = Depends(get_db), current_user: User = Depends(get_current_user_optional)):
+    # Verifica permessi sul servizio
+    service = db.query(Service).filter(Service.id == service_id).first()
+    if not service:
+        raise HTTPException(status_code=404, detail="Service not found")
+    
+    if service.visibility != ServiceVisibility.PUBLIC:
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required for this service")
+        
+        # OWNER può sempre vedere
+        if service.owner_id == current_user.id:
+            pass
+        elif service.visibility == ServiceVisibility.TEAM:
+            # Verifica se fanno parte dello stesso team
+            owner = db.query(User).filter(User.id == service.owner_id).first()
+            if not owner or owner.team_id != current_user.team_id or current_user.team_id is None:
+                raise HTTPException(status_code=403, detail="Not authorized for this team's service")
+        else:
+            # PRIVATE e non owner
+            raise HTTPException(status_code=403, detail="Private service")
+
+    # Logica di filtro temporale semplificata per ora
+    checks = db.query(ServiceCheck).filter(ServiceCheck.service_id == service_id).order_by(ServiceCheck.timestamp.asc()).all()
+    return checks
+
+@router.post("/services", response_model=schemas.Service)
+def create_service(service: schemas.ServiceCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    logger.info(f"Creating new service: {service.name} (protocol: {service.protocol}, host: {service.hostname}) by {current_user.username}")
+    try:
+        db_service = Service(**service.model_dump())
+        db_service.owner_id = current_user.id
+        db.add(db_service)
+        db.commit()
+        db.refresh(db_service)
+        
+        logger.info(f"Service {db_service.id} created in DB, starting docker worker...")
+        # Avvia il worker docker
+        docker_service.create_worker(db_service, db)
+        
+        return db_service
+    except Exception as e:
+        logger.error(f"Error creating service: {str(e)}", exc_info=True)
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Errore nella creazione del servizio: {str(e)}")
+
+@router.delete("/services/{service_id}")
+def delete_service(service_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    db_service = db.query(Service).filter(Service.id == service_id).first()
+    if not db_service:
+        raise HTTPException(status_code=404, detail="Service not found")
+    
+    # Solo il proprietario può eliminare (o un admin se volessimo, ma qui current_user è genericamente chiunque loggato)
+    if db_service.owner_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized to delete this service")
+    
+    # Rimuove il worker docker
+    docker_service.remove_worker(service_id, db)
+    
+    db.delete(db_service)
+    db.commit()
+    return {"message": "Service deleted"}
+
+@router.put("/services/{service_id}")
+def update_service(
+    service_id: int, 
+    service_in: schemas.ServiceUpdate, 
+    db: Session = Depends(get_db), 
+    current_user: User = Depends(get_current_user)
+):
+    db_service = db.query(Service).filter(Service.id == service_id).first()
+    if not db_service:
+        raise HTTPException(status_code=404, detail="Service not found")
+    
+    if db_service.owner_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized to update this service")
+
+    try:
+        update_data = service_in.model_dump(exclude_unset=True)
+        for field, value in update_data.items():
+            setattr(db_service, field, value)
+        
+        db.commit()
+        db.refresh(db_service)
+        
+        # Riavvia il worker con i nuovi parametri
+        docker_service.create_worker(db_service, db)
+        
+        return db_service
+    except Exception as e:
+        logger.error(f"Error updating service: {str(e)}", exc_info=True)
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Errore nell'aggiornamento del servizio: {str(e)}")
+
+@router.get("/users", response_model=List[schemas.User])
+def get_users(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    users = db.query(User).all()
+    return users
+
+@router.post("/users", response_model=schemas.User)
+def create_user(user: schemas.UserCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    print(f"DEBUG: Creating user {user.username} by admin {current_user.username}")
+    db_user = User(
+        username=user.username,
+        hashed_password=security.get_password_hash(user.password),
+        is_active=1,
+        team_id=user.team_id
+    )
+    db.add(db_user)
+    try:
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        print(f"DEBUG: Error committing user: {str(e)}")
+        raise HTTPException(status_code=400, detail=f"Could not create user: {str(e)}")
+    db.refresh(db_user)
+    return db_user
+
+@router.delete("/users/{user_id}")
+def delete_user(user_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    db_user = db.query(User).filter(User.id == user_id).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="User not found")
+    db.delete(db_user)
+    db.commit()
+    return {"message": "User deleted"}
+
+@router.get("/configurations", response_model=List[schemas.Configuration])
+def get_configurations(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    configs = db.query(Configuration).all()
+    return configs
+
+@router.post("/configurations", response_model=schemas.Configuration)
+def update_configuration(config: schemas.ConfigurationCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    db_config = db.query(Configuration).filter(Configuration.key == config.key).first()
+    if db_config:
+        db_config.value = config.value
+    else:
+        db_config = Configuration(**config.model_dump())
+        db.add(db_config)
+    db.commit()
+    db.refresh(db_config)
+    return db_config
+
+# Team Endpoints
+@router.get("/teams", response_model=List[schemas.Team])
+def get_teams(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    return db.query(Team).all()
+
+@router.post("/teams", response_model=schemas.Team)
+def create_team(team: schemas.TeamCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    db_team = Team(**team.model_dump())
+    db.add(db_team)
+    try:
+        db.commit()
+        db.refresh(db_team)
+        return db_team
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=f"Could not create team: {str(e)}")
+
+@router.delete("/teams/{team_id}")
+def delete_team(team_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    db_team = db.query(Team).filter(Team.id == team_id).first()
+    if not db_team:
+        raise HTTPException(status_code=404, detail="Team not found")
+    db.delete(db_team)
+    db.commit()
+    return {"message": "Team deleted"}

@@ -1,0 +1,70 @@
+from datetime import datetime
+from typing import List, Optional
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Float, Enum as SQLAlchemyEnum
+from sqlalchemy.orm import relationship
+from backend.app.models.base import Base
+import enum
+
+class ServiceProtocol(str, enum.Enum):
+    HTTP = "HTTP"
+    HTTPS = "HTTPS"
+    FTP = "FTP"
+    SSH = "SSH"
+    PING = "PING"
+    LDAP = "LDAP"
+    MYSQL = "MYSQL"
+    POSTGRESQL = "POSTGRESQL"
+
+class ServiceVisibility(str, enum.Enum):
+    PUBLIC = "PUBLIC"
+    PRIVATE = "PRIVATE"
+    TEAM = "TEAM"
+
+class Team(Base):
+    __tablename__ = "teams"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, unique=True, index=True, nullable=False)
+    
+    users = relationship("User", back_populates="team")
+
+class User(Base):
+    __tablename__ = "users"
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String, unique=True, index=True, nullable=False)
+    hashed_password = Column(String, nullable=False)
+    is_active = Column(Integer, default=1)
+    team_id = Column(Integer, ForeignKey("teams.id"), nullable=True)
+    
+    team = relationship("Team", back_populates="users")
+    services = relationship("Service", back_populates="owner")
+
+class Service(Base):
+    __tablename__ = "services"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False)
+    hostname = Column(String, nullable=False)
+    ip = Column(String, nullable=True)
+    port = Column(Integer, nullable=False)
+    protocol = Column(SQLAlchemyEnum(ServiceProtocol), default=ServiceProtocol.PING)
+    refresh = Column(Integer, default=60) # seconds
+    timeout = Column(Integer, default=5) # seconds
+    owner_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    visibility = Column(SQLAlchemyEnum(ServiceVisibility), default=ServiceVisibility.PUBLIC)
+    
+    owner = relationship("User", back_populates="services")
+    checks = relationship("ServiceCheck", back_populates="service", cascade="all, delete-orphan")
+
+class ServiceCheck(Base):
+    __tablename__ = "service_checks"
+    service_id = Column(Integer, ForeignKey("services.id"), primary_key=True)
+    status = Column(Integer) # 1 for online, 0 for offline
+    latency = Column(Float, nullable=True)
+    timestamp = Column(DateTime, default=datetime.utcnow, primary_key=True)
+    
+    service = relationship("Service", back_populates="checks")
+
+class Configuration(Base):
+    __tablename__ = "configurations"
+    id = Column(Integer, primary_key=True, index=True)
+    key = Column(String, unique=True, index=True, nullable=False)
+    value = Column(String, nullable=False)

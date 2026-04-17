@@ -1,0 +1,17 @@
+<div *ngIf="errorMessage" class="modal-backdrop fade show"></div>
+<div *ngIf="errorMessage" class="modal fade show d-block" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title">Errore di Sistema</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="clearError()"></button>
+      </div>
+      <div class="modal-body">
+        <p>{{ errorMessage }}</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="clearError()">Chiudi</button>
+      </div>
+    </div>
+  </div>
+</div>

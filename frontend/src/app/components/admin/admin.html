@@ -1,0 +1,27 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-3">
+      <app-theme-switcher></app-theme-switcher>
+      <h1 class="mb-0">Amministrazione</h1>
+    </div>
+    <div class="d-flex gap-2">
+      <a routerLink="/" class="btn btn-outline-primary btn-sm">Dashboard</a>
+      <button (click)="logout()" class="btn btn-outline-danger btn-sm">Logout</button>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-header">
+      <ul class="nav nav-tabs card-header-tabs">
+        <li class="nav-item" *ngFor="let item of navItems">
+          <a class="nav-link" [routerLink]="item.path" routerLinkActive="active">
+            <i [class]="'bi ' + item.icon + ' me-2'"></i>{{ item.label }}
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="card-body">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</div>

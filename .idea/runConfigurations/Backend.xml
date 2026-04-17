@@ -1,0 +1,25 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Backend" type="Python.FastAPI">
+    <option name="additionalOptions" value="--reload --host 0.0.0.0" />
+    <option name="file" value="$PROJECT_DIR$/backend/app/main.py" />
+    <module name="uptimeMonitor" />
+    <option name="ENV_FILES" value="" />
+    <option name="INTERPRETER_OPTIONS" value="" />
+    <option name="PARENT_ENVS" value="true" />
+    <envs>
+      <env name="DATABASE_URL" value="postgresql://uptime_user:uptime_password@pgsql.agalliazzo.com/uptimemonitor" />
+      <env name="PYTHONPATH" value="C:\Lavoro\Software\Python\uptimeMonitor;C:\Lavoro\Software\Python\uptimeMonitor\backend\app" />
+      <env name="INTERNAL_API_URL" value="http://192.168.2.36:8000/api/v1/worker/check" />
+    </envs>
+    <option name="SDK_HOME" value="" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <option name="IS_MODULE_SDK" value="true" />
+    <option name="ADD_CONTENT_ROOTS" value="true" />
+    <option name="ADD_SOURCE_ROOTS" value="true" />
+    <option name="DEBUG_JUST_MY_CODE" value="false" />
+    <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+    <option name="RUN_TOOL" value="" />
+    <option name="launchJavascriptDebuger" value="false" />
+    <method v="2" />
+  </configuration>
+</component>

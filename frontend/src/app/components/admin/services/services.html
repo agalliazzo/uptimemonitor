@@ -1,0 +1,101 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Gestione Servizi ({{ services.length }})</h3>
+  <button class="btn btn-primary btn-sm" (click)="showAddForm = !showAddForm">
+    <i class="bi bi-plus-lg me-1"></i> Aggiungi Servizio
+  </button>
+</div>
+
+<!-- Form Aggiunta/Modifica -->
+<div class="card mb-4 border-primary" *ngIf="showAddForm">
+  <div class="card-body">
+    <h5 class="card-title text-primary">{{ editingService ? 'Modifica Servizio' : 'Nuovo Servizio' }}</h5>
+    <form (ngSubmit)="saveService()" class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label small">Nome</label>
+        <input type="text" class="form-control form-control-sm" [(ngModel)]="newService.name" name="name" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small">Protocollo</label>
+        <select class="form-select form-select-sm" [(ngModel)]="newService.protocol" name="protocol" (change)="onProtocolChange()">
+          <option *ngFor="let p of protocols" [value]="p">{{p}}</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small">Hostname</label>
+        <input type="text" class="form-control form-control-sm" [(ngModel)]="newService.hostname" name="hostname" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small">Porta</label>
+        <input type="number" class="form-control form-control-sm" [(ngModel)]="newService.port" name="port" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small">IP (Opzionale)</label>
+        <input type="text" class="form-control form-control-sm" [(ngModel)]="newService.ip" name="ip">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small">Refresh (sec)</label>
+        <input type="number" class="form-control form-control-sm" [(ngModel)]="newService.refresh" name="refresh">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small">Timeout (sec)</label>
+        <input type="number" class="form-control form-control-sm" [(ngModel)]="newService.timeout" name="timeout">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small">Visibilità</label>
+        <select class="form-select form-select-sm" [(ngModel)]="newService.visibility" name="visibility">
+          <option *ngFor="let v of visibilities" [value]="v">{{v}}</option>
+        </select>
+      </div>
+      <div class="col-12 text-end">
+        <button type="button" class="btn btn-secondary btn-sm me-2" (click)="cancelEdit()">Annulla</button>
+        <button type="submit" class="btn btn-success btn-sm">
+          {{ editingService ? 'Aggiorna' : 'Salva' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Tabella Servizi -->
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>Target</th>
+        <th>Protocollo</th>
+        <th>Refresh</th>
+        <th>Timeout</th>
+        <th>Visibilità</th>
+        <th class="text-end">Azioni</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let s of services">
+        <td><strong>{{s.name}}</strong></td>
+        <td>{{s.hostname}}:{{s.port}}</td>
+        <td><span class="badge bg-info text-dark">{{s.protocol}}</span></td>
+        <td>{{s.refresh}}s</td>
+        <td>{{s.timeout}}s</td>
+        <td>
+          <span class="badge" [ngClass]="{
+            'bg-success': s.visibility === 'PUBLIC',
+            'bg-warning text-dark': s.visibility === 'TEAM',
+            'bg-secondary': s.visibility === 'PRIVATE'
+          }">{{s.visibility}}</span>
+        </td>
+        <td class="text-end">
+          <button class="btn btn-outline-primary btn-sm me-1" (click)="editService(s)">
+            <i class="bi bi-pencil"></i>
+          </button>
+          <button class="btn btn-outline-danger btn-sm" (click)="deleteService(s.id)">
+            <i class="bi bi-trash"></i>
+          </button>
+        </td>
+      </tr>
+      <tr *ngIf="services.length === 0">
+        <td colspan="7" class="text-center text-muted">Nessun servizio configurato.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
