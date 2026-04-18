@@ -15,6 +15,7 @@ import logging
 logger = logging.getLogger("uptime-monitor")
 router = APIRouter()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/login/access-token")
+oauth2_scheme_optional = OAuth2PasswordBearer(tokenUrl="/api/v1/login/access-token", auto_error=False)
 
 def get_current_user(db: Session = Depends(get_db), token: str = Depends(oauth2_scheme)):
     print(f"DEBUG: Validating token: {token[:10]}...")
@@ -71,7 +72,9 @@ def create_service_check(check: schemas.ServiceCheckCreate, db: Session = Depend
     db.commit()
     return db_check
 
-def get_current_user_optional(db: Session = Depends(get_db), token: str = Depends(oauth2_scheme)):
+def get_current_user_optional(db: Session = Depends(get_db), token: str = Depends(oauth2_scheme_optional)):
+    if not token:
+        return None
     try:
         payload = jwt.decode(token, security.SECRET_KEY, algorithms=[security.ALGORITHM])
         username: str = payload.get("sub")
