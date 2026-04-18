@@ -3,6 +3,9 @@
     <div class="d-flex align-items-center gap-3">
       <app-theme-switcher></app-theme-switcher>
       <h1 class="mb-0">Uptime Monitor</h1>
+      <span *ngIf="lastUpdate" class="text-muted small ms-2 align-self-end mb-1">
+        Last update: {{ lastUpdate | date:'HH:mm:ss' }}
+      </span>
     </div>
     <div class="d-flex gap-3 align-items-center">
       <div class="input-group input-group-sm w-auto">
@@ -48,6 +51,11 @@
                 'bg-warning text-dark': service.visibility === 'TEAM',
                 'bg-secondary': service.visibility === 'PRIVATE'
               }">{{ service.visibility }}</span>
+              <span class="ms-2">
+                • Last seen online:
+                <span *ngIf="service.lastOnline" class="fw-bold">{{ service.lastOnline | date:'dd/MM/yyyy HH:mm:ss' }}</span>
+                <span *ngIf="!service.lastOnline" class="text-warning fw-bold">Never seen online</span>
+              </span>
             </p>
           </div>
 

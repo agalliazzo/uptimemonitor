@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 from sqlalchemy.orm import Session
-from typing import List
+from typing import List, Optional
 from jose import jwt, JWTError
 from backend.app.db.session import get_db
 from sqlalchemy import or_
@@ -216,6 +216,31 @@ def get_service_stats(service_id: int, range: str = "24h", db: Session = Depends
         online_checks=online,
         offline_checks=offline
     )
+
+@router.get("/services/{service_id}/last-online", response_model=Optional[schemas.ServiceCheck])
+def get_last_online(service_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_optional)):
+    # Verifica permessi sul servizio
+    service = db.query(Service).filter(Service.id == service_id).first()
+    if not service:
+        raise HTTPException(status_code=404, detail="Service not found")
+    
+    if service.visibility != ServiceVisibility.PUBLIC:
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required")
+        if service.owner_id != current_user.id:
+            if service.visibility == ServiceVisibility.TEAM:
+                owner = db.query(User).filter(User.id == service.owner_id).first()
+                if not owner or owner.team_id != current_user.team_id:
+                    raise HTTPException(status_code=403, detail="Not authorized")
+            else:
+                raise HTTPException(status_code=403, detail="Private service")
+
+    last_check = db.query(ServiceCheck).filter(
+        ServiceCheck.service_id == service_id,
+        ServiceCheck.status == 1
+    ).order_by(ServiceCheck.timestamp.desc()).first()
+    
+    return last_check
 
 @router.post("/services", response_model=schemas.Service)
 def create_service(service: schemas.ServiceCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):

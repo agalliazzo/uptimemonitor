@@ -36,6 +36,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     { label: 'Ogni 15 minuti', value: 900000 }
   ];
   selectedRefreshInterval = 60000; // Default 1 minuto
+  lastUpdate: Date | null = null;
   private refreshTimer: any;
 
   constructor(
@@ -89,6 +90,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           chartData: this.getInitialChartData(),
           status: 'unknown'
         }));
+        this.lastUpdate = new Date();
         this.cdr.detectChanges();
         this.services.forEach(s => this.loadServiceChecks(s));
       },
@@ -104,6 +106,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
     // Carica statistiche
     this.apiService.getServiceStats(service.id, range, this.isLoggedIn).subscribe(stats => {
       service.stats = stats;
+      this.updateServiceInList(service);
+    });
+
+    // Carica last online
+    this.apiService.getLastOnline(service.id, this.isLoggedIn).subscribe(lastOnline => {
+      service.lastOnline = lastOnline ? lastOnline.timestamp : null;
       this.updateServiceInList(service);
     });
 

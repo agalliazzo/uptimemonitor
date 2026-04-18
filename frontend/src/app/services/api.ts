@@ -84,6 +84,16 @@ export class ApiService {
     );
   }
 
+  getLastOnline(serviceId: number, protected_route: boolean = false): Observable<any> {
+    const options = protected_route ? { headers: this.getHeaders() } : {};
+    return this.http.get<any>(`${this.apiUrl}/services/${serviceId}/last-online`, options).pipe(
+      catchError(err => {
+        console.error(`Error fetching last online for service ${serviceId}:`, err);
+        return throwError(() => err);
+      })
+    );
+  }
+
   getConfigurations(): Observable<any[]> {
     console.log('Fetching configurations...');
     return this.http.get<any[]>(`${this.apiUrl}/configurations`, { headers: this.getHeaders() }).pipe(
