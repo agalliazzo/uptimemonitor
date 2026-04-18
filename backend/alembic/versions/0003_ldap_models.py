@@ -9,8 +9,8 @@ from alembic import op
 import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
-revision = '0003_ldap_models'
-down_revision = '0002_many_to_many_user_teams'
+revision = '0003'
+down_revision = '0002'
 branch_labels = None
 depends_on = None
 
