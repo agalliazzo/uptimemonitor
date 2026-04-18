@@ -19,7 +19,7 @@ def check_https(host, port, timeout):
         start_time = time.time()
         # Per il monitoraggio di base, consideriamo online se il server risponde, 
         # ignorando eventuali errori di certificato (verify=False) per massimizzare la compatibilità.
-        response = requests.get(url, timeout=timeout, verify=False)
+        requests.get(url, timeout=timeout, verify=False)
         latency = (time.time() - start_time) * 1000
         # Come da specifica: se accetta la connessione è considerato online
         return 1, latency

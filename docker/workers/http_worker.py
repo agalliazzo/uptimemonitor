@@ -1,7 +1,6 @@
 import os
 import time
 import requests
-import socket
 
 SERVICE_ID = os.getenv("SERVICE_ID")
 HOSTNAME = os.getenv("HOSTNAME")
@@ -14,7 +13,7 @@ def check_http(host, port, timeout):
     url = f"http://{host}:{port}" if port != 443 else f"https://{host}"
     try:
         start_time = time.time()
-        response = requests.get(url, timeout=timeout)
+        requests.get(url, timeout=timeout)
         latency = (time.time() - start_time) * 1000
         # Consideriamo online se risponde (indipendentemente dallo status code come da specifica)
         return 1, latency
