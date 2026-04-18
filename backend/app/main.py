@@ -1,8 +1,11 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from backend.app.api.endpoints import router as api_router
-from backend.app.db.session import init_db, SessionLocal
+from backend.app.db.session import SessionLocal
 from backend.app.services.docker_manager import docker_service
+from alembic.config import Config
+from alembic import command
+import os
 
 import logging
 
@@ -26,9 +29,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+def run_migrations():
+    logger.info("Running database migrations...")
+    # Percorso del file alembic.ini relativo alla root del progetto (o dove viene eseguito uvicorn)
+    # Dato che uvicorn viene eseguito dalla root, alembic.ini è in backend/alembic.ini
+    alembic_cfg = Config("backend/alembic.ini")
+    command.upgrade(alembic_cfg, "head")
+
 @app.on_event("startup")
 def on_startup():
-    init_db()
+    run_migrations()
     # Inizializza i worker docker per i servizi esistenti
     db = SessionLocal()
     try:
