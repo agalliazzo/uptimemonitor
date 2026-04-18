@@ -97,7 +97,7 @@ class DockerService:
             "PORT": str(service.port),
             "REFRESH": str(service.refresh),
             "TIMEOUT": str(service.timeout),
-            "API_URL": os.getenv("INTERNAL_API_URL", "http://backend:8000/api/v1/worker/check")
+            "API_URL": os.getenv("WORKER_API_URL") or os.getenv("INTERNAL_API_URL", "http://backend:8000/api/v1/worker/check")
         }
         
         try:
