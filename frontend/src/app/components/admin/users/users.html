@@ -12,22 +12,22 @@
       <form (ngSubmit)="editingUser ? updateUser() : addUser()">
         <div class="mb-3">
           <label class="form-label">Username</label>
-          <input type="text" class="form-control" [(ngModel)]="editingUser ? editingUser.username : newUser.username" name="username" required>
+          <input type="text" class="form-control" [(ngModel)]="userForm.username" name="username" required>
         </div>
         <div class="mb-3" *ngIf="!editingUser">
           <label class="form-label">Password</label>
-          <input type="password" class="form-control" [(ngModel)]="newUser.password" name="password" required>
+          <input type="password" class="form-control" [(ngModel)]="userForm.password" name="password" required>
         </div>
         <div class="mb-3">
           <label class="form-label">Team</label>
-          <select class="form-select" [(ngModel)]="editingUser ? editingUser.team_id : newUser.team_id" name="team_id">
+          <select class="form-select" [(ngModel)]="userForm.team_id" name="team_id">
             <option [ngValue]="null">Nessun Team</option>
             <option *ngFor="let team of teams" [ngValue]="team.id">{{ team.name }}</option>
           </select>
         </div>
         <div class="mb-3" *ngIf="editingUser">
           <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" [(ngModel)]="editingUser.is_active" name="is_active" [id]="'activeSwitch' + editingUser.id">
+            <input class="form-check-input" type="checkbox" [(ngModel)]="userForm.is_active" name="is_active" [id]="'activeSwitch' + editingUser.id">
             <label class="form-check-label" [for]="'activeSwitch' + editingUser.id">Attivo</label>
           </div>
         </div>

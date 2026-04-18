@@ -13,7 +13,7 @@ import { ApiService } from '../../../services/api';
 export class UsersComponent implements OnInit {
   users: any[] = [];
   teams: any[] = [];
-  newUser: any = { username: '', password: '', team_id: null };
+  userForm: any = { username: '', password: '', team_id: null, is_active: true };
   editingUser: any = null;
   showAddForm = false;
 
@@ -54,7 +54,7 @@ export class UsersComponent implements OnInit {
   }
 
   addUser() {
-    this.apiService.createUser(this.newUser).subscribe({
+    this.apiService.createUser(this.userForm).subscribe({
       next: () => {
         this.loadUsers();
         this.showAddForm = false;
@@ -68,11 +68,18 @@ export class UsersComponent implements OnInit {
 
   editUser(user: any) {
     this.editingUser = { ...user };
+    this.userForm = {
+      username: user.username,
+      password: '',
+      team_id: user.team_id,
+      is_active: user.is_active
+    };
     this.showAddForm = false;
   }
 
   cancelEdit() {
     this.editingUser = null;
+    this.resetUserForm();
   }
 
   updateUser() {
@@ -80,9 +87,9 @@ export class UsersComponent implements OnInit {
 
     const id = this.editingUser.id;
     const updateData = {
-      username: this.editingUser.username,
-      team_id: this.editingUser.team_id,
-      is_active: this.editingUser.is_active
+      username: this.userForm.username,
+      team_id: this.userForm.team_id,
+      is_active: this.userForm.is_active
     };
 
     this.apiService.updateUser(id, updateData).subscribe({
@@ -97,7 +104,7 @@ export class UsersComponent implements OnInit {
   }
 
   resetUserForm() {
-    this.newUser = { username: '', password: '', team_id: null };
+    this.userForm = { username: '', password: '', team_id: null, is_active: true };
   }
 
   deleteUser(id: number) {
