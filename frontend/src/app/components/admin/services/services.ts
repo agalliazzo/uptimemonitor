@@ -25,6 +25,7 @@ export class ServicesComponent implements OnInit {
   };
 
   visibilities = ['PUBLIC', 'PRIVATE', 'TEAM'];
+  teams: any[] = [];
 
   newService: any = {
     name: '',
@@ -34,7 +35,8 @@ export class ServicesComponent implements OnInit {
     protocol: 'PING',
     refresh: 60,
     timeout: 5,
-    visibility: 'PUBLIC'
+    visibility: 'PUBLIC',
+    team_id: null
   };
 
   showAddForm = false;
@@ -44,6 +46,7 @@ export class ServicesComponent implements OnInit {
 
   ngOnInit() {
     this.loadServices();
+    this.loadTeams();
   }
 
   loadServices() {
@@ -57,6 +60,16 @@ export class ServicesComponent implements OnInit {
       error: (err) => {
         console.error('ServicesComponent: Failed to load services:', err);
       }
+    });
+  }
+
+  loadTeams() {
+    this.apiService.getTeams().subscribe({
+      next: (data) => {
+        this.teams = [...data];
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error('Error loading teams:', err)
     });
   }
 
@@ -146,7 +159,8 @@ export class ServicesComponent implements OnInit {
       protocol: 'PING',
       refresh: 60,
       timeout: 5,
-      visibility: 'PUBLIC'
+      visibility: 'PUBLIC',
+      team_id: null
     };
     this.editingService = null;
   }

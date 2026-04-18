@@ -13,7 +13,7 @@ import { ApiService } from '../../../services/api';
 export class UsersComponent implements OnInit {
   users: any[] = [];
   teams: any[] = [];
-  userForm: any = { username: '', password: '', team_id: null, is_active: true };
+  userForm: any = { username: '', password: '', team_ids: [], is_active: true };
   editingUser: any = null;
   showAddForm = false;
 
@@ -48,9 +48,9 @@ export class UsersComponent implements OnInit {
     });
   }
 
-  getTeamName(teamId: number): string {
-    const team = this.teams.find(t => t.id === teamId);
-    return team ? team.name : '-';
+  getTeamNames(user: any): string {
+    if (!user.teams || user.teams.length === 0) return '-';
+    return user.teams.map((t: any) => t.name).join(', ');
   }
 
   addUser() {
@@ -71,7 +71,7 @@ export class UsersComponent implements OnInit {
     this.userForm = {
       username: user.username,
       password: '',
-      team_id: user.team_id,
+      team_ids: user.teams ? user.teams.map((t: any) => t.id) : [],
       is_active: user.is_active
     };
     this.showAddForm = false;
@@ -88,7 +88,7 @@ export class UsersComponent implements OnInit {
     const id = this.editingUser.id;
     const updateData = {
       username: this.userForm.username,
-      team_id: this.userForm.team_id,
+      team_ids: this.userForm.team_ids,
       is_active: this.userForm.is_active
     };
 
@@ -104,7 +104,7 @@ export class UsersComponent implements OnInit {
   }
 
   resetUserForm() {
-    this.userForm = { username: '', password: '', team_id: null, is_active: true };
+    this.userForm = { username: '', password: '', team_ids: [], is_active: true };
   }
 
   deleteUser(id: number) {

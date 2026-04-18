@@ -18,14 +18,15 @@ class Team(TeamBase):
 
 class UserBase(BaseModel):
     username: str
-    team_id: Optional[int] = None
+    teams: List[Team] = []
 
 class UserCreate(UserBase):
     password: str
+    team_ids: List[int] = []
 
 class UserUpdate(BaseModel):
     username: Optional[str] = None
-    team_id: Optional[int] = None
+    team_ids: Optional[List[int]] = None
     password: Optional[str] = None
     is_active: Optional[int] = None
 
@@ -43,6 +44,7 @@ class ServiceBase(BaseModel):
     refresh: int = 60
     timeout: int = 5
     visibility: ServiceVisibility = ServiceVisibility.PUBLIC
+    team_id: Optional[int] = None
 
 class ServiceCreate(ServiceBase):
     pass
@@ -56,6 +58,7 @@ class ServiceUpdate(BaseModel):
     refresh: Optional[int] = None
     timeout: Optional[int] = None
     visibility: Optional[ServiceVisibility] = None
+    team_id: Optional[int] = None
 
 class Service(ServiceBase):
     id: int

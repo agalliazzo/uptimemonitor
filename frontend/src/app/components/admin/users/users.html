@@ -19,11 +19,11 @@
           <input type="password" class="form-control" [(ngModel)]="userForm.password" name="password" required>
         </div>
         <div class="mb-3">
-          <label class="form-label">Team</label>
-          <select class="form-select" [(ngModel)]="userForm.team_id" name="team_id">
-            <option [ngValue]="null">Nessun Team</option>
-            <option *ngFor="let team of teams" [ngValue]="team.id">{{ team.name }}</option>
+          <label class="form-label">Teams</label>
+          <select class="form-select" [(ngModel)]="userForm.team_ids" name="team_ids" multiple>
+            <option *ngFor="let team of teams" [value]="team.id">{{ team.name }}</option>
           </select>
+          <small class="text-muted">Tieni premuto Ctrl (o Cmd) per selezionare più team</small>
         </div>
         <div class="mb-3" *ngIf="editingUser">
           <div class="form-check form-switch">
@@ -52,7 +52,7 @@
         <tr *ngFor="let user of users">
           <td>{{ user.id }}</td>
           <td>{{ user.username }}</td>
-          <td>{{ getTeamName(user.team_id) }}</td>
+          <td>{{ getTeamNames(user) }}</td>
           <td>
             <span class="badge" [ngClass]="user.is_active ? 'bg-success' : 'bg-danger'">
               {{ user.is_active ? 'Attivo' : 'Inattivo' }}

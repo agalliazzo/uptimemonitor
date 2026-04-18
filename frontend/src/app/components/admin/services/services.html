@@ -46,6 +46,13 @@
           <option *ngFor="let v of visibilities" [value]="v">{{v}}</option>
         </select>
       </div>
+      <div class="col-md-3" *ngIf="newService.visibility === 'TEAM'">
+        <label class="form-label small">Team assegnato</label>
+        <select class="form-select form-select-sm" [(ngModel)]="newService.team_id" name="team_id">
+          <option [ngValue]="null">Seleziona team...</option>
+          <option *ngFor="let team of teams" [ngValue]="team.id">{{team.name}}</option>
+        </select>
+      </div>
       <div class="col-12 text-end">
         <button type="button" class="btn btn-secondary btn-sm me-2" (click)="cancelEdit()">Annulla</button>
         <button type="submit" class="btn btn-success btn-sm">

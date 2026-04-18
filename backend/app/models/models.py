@@ -1,9 +1,17 @@
 from datetime import datetime
 from typing import List, Optional
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Float, Enum as SQLAlchemyEnum
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Float, Enum as SQLAlchemyEnum, Table
 from sqlalchemy.orm import relationship
 from backend.app.models.base import Base
 import enum
+
+# Association table for User <-> Team (Many-to-Many)
+user_teams = Table(
+    "user_teams",
+    Base.metadata,
+    Column("user_id", Integer, ForeignKey("users.id"), primary_key=True),
+    Column("team_id", Integer, ForeignKey("teams.id"), primary_key=True),
+)
 
 class ServiceProtocol(str, enum.Enum):
     HTTP = "HTTP"
@@ -25,7 +33,7 @@ class Team(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, unique=True, index=True, nullable=False)
     
-    users = relationship("User", back_populates="team")
+    users = relationship("User", secondary=user_teams, back_populates="teams")
 
 class User(Base):
     __tablename__ = "users"
@@ -33,9 +41,8 @@ class User(Base):
     username = Column(String, unique=True, index=True, nullable=False)
     hashed_password = Column(String, nullable=False)
     is_active = Column(Integer, default=1)
-    team_id = Column(Integer, ForeignKey("teams.id"), nullable=True)
     
-    team = relationship("Team", back_populates="users")
+    teams = relationship("Team", secondary=user_teams, back_populates="users")
     services = relationship("Service", back_populates="owner")
 
 class Service(Base):
@@ -50,8 +57,10 @@ class Service(Base):
     timeout = Column(Integer, default=5) # seconds
     owner_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     visibility = Column(SQLAlchemyEnum(ServiceVisibility), default=ServiceVisibility.PUBLIC)
+    team_id = Column(Integer, ForeignKey("teams.id"), nullable=True)
     
     owner = relationship("User", back_populates="services")
+    team = relationship("Team")
     checks = relationship("ServiceCheck", back_populates="service", cascade="all, delete-orphan")
 
 class ServiceCheck(Base):

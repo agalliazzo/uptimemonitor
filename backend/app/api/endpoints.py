@@ -90,20 +90,13 @@ def get_services(db: Session = Depends(get_db), current_user: User = Depends(get
     query = db.query(Service)
     if current_user:
         # Se loggato: PUBLIC OR OWNER OR (TEAM AND SAME TEAM)
-        team_filter = []
-        if current_user.team_id:
-            team_filter = [
-                (Service.visibility == ServiceVisibility.TEAM) & 
-                (Service.owner_id.in_(
-                    db.query(User.id).filter(User.team_id == current_user.team_id)
-                ))
-            ]
+        user_team_ids = [team.id for team in current_user.teams]
         
         query = query.filter(
             or_(
                 Service.visibility == ServiceVisibility.PUBLIC,
                 Service.owner_id == current_user.id,
-                *team_filter
+                (Service.visibility == ServiceVisibility.TEAM) & (Service.team_id.in_(user_team_ids))
             )
         )
     else:
@@ -128,9 +121,9 @@ def get_service_checks(service_id: int, range: str = "1h", db: Session = Depends
         if service.owner_id == current_user.id:
             pass
         elif service.visibility == ServiceVisibility.TEAM:
-            # Verifica se fanno parte dello stesso team
-            owner = db.query(User).filter(User.id == service.owner_id).first()
-            if not owner or owner.team_id != current_user.team_id or current_user.team_id is None:
+            # Verifica se l'utente appartiene al team del servizio
+            user_team_ids = [team.id for team in current_user.teams]
+            if service.team_id not in user_team_ids:
                 raise HTTPException(status_code=403, detail="Not authorized for this team's service")
         else:
             # PRIVATE e non owner
@@ -174,8 +167,8 @@ def get_service_stats(service_id: int, range: str = "24h", db: Session = Depends
             raise HTTPException(status_code=401, detail="Authentication required")
         if service.owner_id != current_user.id:
             if service.visibility == ServiceVisibility.TEAM:
-                owner = db.query(User).filter(User.id == service.owner_id).first()
-                if not owner or owner.team_id != current_user.team_id:
+                user_team_ids = [team.id for team in current_user.teams]
+                if service.team_id not in user_team_ids:
                     raise HTTPException(status_code=403, detail="Not authorized")
             else:
                 raise HTTPException(status_code=403, detail="Private service")
@@ -232,8 +225,8 @@ def get_last_online(service_id: int, db: Session = Depends(get_db), current_user
             raise HTTPException(status_code=401, detail="Authentication required")
         if service.owner_id != current_user.id:
             if service.visibility == ServiceVisibility.TEAM:
-                owner = db.query(User).filter(User.id == service.owner_id).first()
-                if not owner or owner.team_id != current_user.team_id:
+                user_team_ids = [team.id for team in current_user.teams]
+                if service.team_id not in user_team_ids:
                     raise HTTPException(status_code=403, detail="Not authorized")
             else:
                 raise HTTPException(status_code=403, detail="Private service")
@@ -324,9 +317,12 @@ def create_user(user: schemas.UserCreate, db: Session = Depends(get_db), current
     db_user = User(
         username=user.username,
         hashed_password=security.get_password_hash(user.password),
-        is_active=1,
-        team_id=user.team_id
+        is_active=1
     )
+    if user.team_ids:
+        teams = db.query(Team).filter(Team.id.in_(user.team_ids)).all()
+        db_user.teams = teams
+    
     db.add(db_user)
     try:
         db.commit()
@@ -356,6 +352,14 @@ def update_user(user_id: int, user_in: schemas.UserUpdate, db: Session = Depends
     if "password" in update_data:
         update_data["hashed_password"] = security.get_password_hash(update_data.pop("password"))
     
+    if "team_ids" in update_data:
+        team_ids = update_data.pop("team_ids")
+        if team_ids is not None:
+            teams = db.query(Team).filter(Team.id.in_(team_ids)).all()
+            db_user.teams = teams
+        else:
+            db_user.teams = []
+            
     for field, value in update_data.items():
         setattr(db_user, field, value)
     
