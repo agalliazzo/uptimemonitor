@@ -23,9 +23,11 @@ export class DashboardComponent implements OnInit {
     { label: 'Ultime 3 ore', value: '3h' },
     { label: 'Ultime 6 ore', value: '6h' },
     { label: 'Ultime 12 ore', value: '12h' },
-    { label: 'Ultime 24 ore', value: '24h' }
+    { label: 'Ultime 24 ore', value: '24h' },
+    { label: 'Ultimi 7 giorni', value: '7d' },
+    { label: 'Ultimi 30 giorni', value: '30d' }
   ];
-  selectedRange = '1h';
+  selectedRange = '24h';
 
   constructor(
     private apiService: ApiService,
@@ -61,31 +63,104 @@ export class DashboardComponent implements OnInit {
   }
 
   loadServiceChecks(service: any) {
-    this.apiService.getServiceChecks(service.id, this.selectedRange, this.isLoggedIn).subscribe(checks => {
+    const range = this.selectedRange;
+
+    // Carica statistiche
+    this.apiService.getServiceStats(service.id, range, this.isLoggedIn).subscribe(stats => {
+      service.stats = stats;
+      this.updateServiceInList(service);
+    });
+
+    this.apiService.getServiceChecks(service.id, range, this.isLoggedIn).subscribe(checks => {
       if (checks.length > 0) {
         service.status = checks[checks.length - 1].status === 1 ? 'online' : 'offline';
       }
 
+      // Genera etichette fisse in base al range per evitare dilatazione
+      const labels = this.generateTimeLabels(range);
+      const data = this.alignChecksToLabels(checks, labels, range);
+
       service.chartData = {
-        labels: checks.map(c => new Date(c.timestamp).toLocaleTimeString()),
+        labels: labels,
         datasets: [
           {
-            data: checks.map(c => c.status),
+            data: data,
             label: 'Status',
-            backgroundColor: checks.map(c => c.status === 1 ? '#2ecc71' : '#e74c3c'),
+            backgroundColor: data.map(v => v === 1 ? '#2ecc71' : v === 0 ? '#e74c3c' : 'transparent'),
             borderColor: 'transparent',
-            barThickness: 6
+            barThickness: this.getBarThickness(range)
           }
         ]
       };
-      // Force change detection by updating the service reference in the array
-      const index = this.services.findIndex(s => s.id === service.id);
-      if (index !== -1) {
-        this.services[index] = { ...service };
-        this.services = [...this.services];
-        this.cdr.detectChanges();
+      this.updateServiceInList(service);
+    });
+  }
+
+  private updateServiceInList(service: any) {
+    const index = this.services.findIndex(s => s.id === service.id);
+    if (index !== -1) {
+      this.services[index] = { ...service };
+      this.services = [...this.services];
+      this.cdr.detectChanges();
+    }
+  }
+
+  private generateTimeLabels(range: string): string[] {
+    const labels: string[] = [];
+    const now = new Date();
+    let count = 60; // Numero di barre predefinito
+    let intervalMs = 0;
+
+    if (range === '15m') intervalMs = (15 * 60 * 1000) / count;
+    else if (range === '30m') intervalMs = (30 * 60 * 1000) / count;
+    else if (range === '1h') intervalMs = (60 * 60 * 1000) / count;
+    else if (range === '3h') intervalMs = (3 * 60 * 60 * 1000) / count;
+    else if (range === '6h') intervalMs = (6 * 60 * 60 * 1000) / count;
+    else if (range === '12h') intervalMs = (12 * 60 * 60 * 1000) / count;
+    else if (range === '24h') intervalMs = (24 * 60 * 60 * 1000) / count;
+    else if (range === '7d') { count = 84; intervalMs = (7 * 24 * 60 * 60 * 1000) / count; } // Ogni 2 ore
+    else if (range === '30d') { count = 90; intervalMs = (30 * 24 * 60 * 60 * 1000) / count; } // Ogni 8 ore
+
+    for (let i = count - 1; i >= 0; i--) {
+      const d = new Date(now.getTime() - (i * intervalMs));
+      labels.push(d.toISOString());
+    }
+    return labels;
+  }
+
+  private alignChecksToLabels(checks: any[], labels: string[], range: string): (number | null)[] {
+    const data: (number | null)[] = new Array(labels.length).fill(null);
+    if (checks.length === 0) return data;
+
+    const intervalMs = new Date(labels[1]).getTime() - new Date(labels[0]).getTime();
+
+    checks.forEach(check => {
+      const checkTime = new Date(check.timestamp).getTime();
+      // Trova l'indice più vicino
+      let minDiff = Infinity;
+      let closestIdx = -1;
+
+      for (let i = 0; i < labels.length; i++) {
+        const labelTime = new Date(labels[i]).getTime();
+        const diff = Math.abs(checkTime - labelTime);
+        if (diff < minDiff && diff < intervalMs) {
+          minDiff = diff;
+          closestIdx = i;
+        }
+      }
+
+      if (closestIdx !== -1) {
+        data[closestIdx] = check.status;
       }
     });
+
+    // Riempi i buchi tra i check se necessario o lascia null per il futuro
+    return data;
+  }
+
+  private getBarThickness(range: string): number {
+    if (range === '7d' || range === '30d') return 4;
+    return 6;
   }
 
   onRangeChange(range: string) {
@@ -103,9 +178,20 @@ export class DashboardComponent implements OnInit {
   public chartOptions: ChartOptions = {
     responsive: true,
     maintainAspectRatio: false,
+    animation: false,
     plugins: {
       legend: { display: false },
-      tooltip: { enabled: true }
+      tooltip: {
+        enabled: true,
+        callbacks: {
+          label: (context) => {
+            const status = context.raw === 1 ? 'Online' : context.raw === 0 ? 'Offline' : 'Nessun dato';
+            const date = new Date(context.label);
+            return `${status} (${date.toLocaleString()})`;
+          },
+          title: () => ''
+        }
+      }
     },
     scales: {
       x: {

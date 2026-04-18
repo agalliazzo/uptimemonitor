@@ -9,8 +9,7 @@ from backend.app.models.models import Service, ServiceCheck, User, Configuration
 from backend.app.schemas import schemas
 from backend.app.services.docker_manager import docker_service
 from backend.app.core import security
-from datetime import timedelta
-
+from datetime import timedelta, datetime
 import logging
 
 logger = logging.getLogger("uptime-monitor")
@@ -135,8 +134,88 @@ def get_service_checks(service_id: int, range: str = "1h", db: Session = Depends
             raise HTTPException(status_code=403, detail="Private service")
 
     # Logica di filtro temporale semplificata per ora
-    checks = db.query(ServiceCheck).filter(ServiceCheck.service_id == service_id).order_by(ServiceCheck.timestamp.asc()).all()
+    query = db.query(ServiceCheck).filter(ServiceCheck.service_id == service_id)
+    
+    now = datetime.utcnow()
+    if range == "15m":
+        query = query.filter(ServiceCheck.timestamp >= now - timedelta(minutes=15))
+    elif range == "30m":
+        query = query.filter(ServiceCheck.timestamp >= now - timedelta(minutes=30))
+    elif range == "1h":
+        query = query.filter(ServiceCheck.timestamp >= now - timedelta(hours=1))
+    elif range == "3h":
+        query = query.filter(ServiceCheck.timestamp >= now - timedelta(hours=3))
+    elif range == "6h":
+        query = query.filter(ServiceCheck.timestamp >= now - timedelta(hours=6))
+    elif range == "12h":
+        query = query.filter(ServiceCheck.timestamp >= now - timedelta(hours=12))
+    elif range == "24h":
+        query = query.filter(ServiceCheck.timestamp >= now - timedelta(hours=24))
+    elif range == "7d":
+        query = query.filter(ServiceCheck.timestamp >= now - timedelta(days=7))
+    elif range == "30d":
+        query = query.filter(ServiceCheck.timestamp >= now - timedelta(days=30))
+
+    checks = query.order_by(ServiceCheck.timestamp.asc()).all()
     return checks
+
+@router.get("/services/{service_id}/stats", response_model=schemas.ServiceStats)
+def get_service_stats(service_id: int, range: str = "24h", db: Session = Depends(get_db), current_user: User = Depends(get_current_user_optional)):
+    # Verifica permessi sul servizio (riutilizziamo la stessa logica di get_service_checks)
+    service = db.query(Service).filter(Service.id == service_id).first()
+    if not service:
+        raise HTTPException(status_code=404, detail="Service not found")
+    
+    if service.visibility != ServiceVisibility.PUBLIC:
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required")
+        if service.owner_id != current_user.id:
+            if service.visibility == ServiceVisibility.TEAM:
+                owner = db.query(User).filter(User.id == service.owner_id).first()
+                if not owner or owner.team_id != current_user.team_id:
+                    raise HTTPException(status_code=403, detail="Not authorized")
+            else:
+                raise HTTPException(status_code=403, detail="Private service")
+
+    now = datetime.utcnow()
+    start_time = now - timedelta(hours=24) # Default
+    if range == "15m": start_time = now - timedelta(minutes=15)
+    elif range == "30m": start_time = now - timedelta(minutes=30)
+    elif range == "1h": start_time = now - timedelta(hours=1)
+    elif range == "3h": start_time = now - timedelta(hours=3)
+    elif range == "6h": start_time = now - timedelta(hours=6)
+    elif range == "12h": start_time = now - timedelta(hours=12)
+    elif range == "24h": start_time = now - timedelta(hours=24)
+    elif range == "7d": start_time = now - timedelta(days=7)
+    elif range == "30d": start_time = now - timedelta(days=30)
+
+    checks = db.query(ServiceCheck).filter(
+        ServiceCheck.service_id == service_id,
+        ServiceCheck.timestamp >= start_time
+    ).all()
+
+    total = len(checks)
+    if total == 0:
+        return schemas.ServiceStats(
+            uptime_percentage=0.0,
+            avg_latency=0.0,
+            total_checks=0,
+            online_checks=0,
+            offline_checks=0
+        )
+
+    online = sum(1 for c in checks if c.status == 1)
+    offline = total - online
+    uptime_pct = (online / total) * 100
+    avg_lat = sum(c.latency for c in checks if c.latency is not None) / total if total > 0 else 0
+
+    return schemas.ServiceStats(
+        uptime_percentage=round(uptime_pct, 2),
+        avg_latency=round(avg_lat, 2),
+        total_checks=total,
+        online_checks=online,
+        offline_checks=offline
+    )
 
 @router.post("/services", response_model=schemas.Service)
 def create_service(service: schemas.ServiceCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):

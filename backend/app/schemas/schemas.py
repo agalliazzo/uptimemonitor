@@ -65,6 +65,13 @@ class ServiceCheck(ServiceCheckBase):
     timestamp: datetime
     model_config = ConfigDict(from_attributes=True)
 
+class ServiceStats(BaseModel):
+    uptime_percentage: float
+    avg_latency: Optional[float] = None
+    total_checks: int
+    online_checks: int
+    offline_checks: int
+
 class ConfigurationBase(BaseModel):
     key: str
     value: str

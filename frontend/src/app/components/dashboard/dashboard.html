@@ -21,6 +21,14 @@
         <div class="card-body d-flex align-items-center">
           <div class="flex-grow-1">
             <h5 class="card-title mb-1">{{ service.name }}</h5>
+            <div class="d-flex align-items-center gap-2 mb-1" *ngIf="service.stats">
+              <span class="text-success small fw-bold" [ngClass]="{'text-danger': service.stats.uptime_percentage < 99}">
+                {{ service.stats.uptime_percentage }}% uptime
+              </span>
+              <span class="text-muted small" *ngIf="service.stats.avg_latency">
+                • {{ service.stats.avg_latency }}ms
+              </span>
+            </div>
             <p class="text-muted small mb-0">
               {{ service.hostname }}:{{ service.port }} ({{ service.protocol }})
               <span *ngIf="service.visibility !== 'PUBLIC'" class="badge ms-2" [ngClass]="{
