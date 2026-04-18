@@ -5,6 +5,7 @@
     "REFRESH": "Intervallo di Aggiornamento",
     "LAST_UPDATE": "Ultimo aggiornamento",
     "LAST_ONLINE": "Ultimo rilevamento online",
+    "LAST_SEEN": "Ultimo rilevamento online",
     "NEVER_ONLINE": "Mai visto online",
     "ADMIN_AREA": "Area Amministrazione",
     "LOGIN": "Accedi",

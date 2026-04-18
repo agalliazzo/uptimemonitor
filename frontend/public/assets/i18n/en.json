@@ -5,6 +5,7 @@
     "REFRESH": "Refresh Interval",
     "LAST_UPDATE": "Last update",
     "LAST_ONLINE": "Last seen online",
+    "LAST_SEEN": "Last seen online",
     "NEVER_ONLINE": "Never seen online",
     "ADMIN_AREA": "Admin Area",
     "LOGIN": "Login",
