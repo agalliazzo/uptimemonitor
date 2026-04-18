@@ -4,10 +4,12 @@
 -- Nota: Questo script dovrebbe essere eseguito da un utente con privilegi superuser (es. postgres)
 
 -- Creazione dell'utente (se non esiste)
+-- Nota: In Docker, se POSTGRES_USER e POSTGRES_PASSWORD sono settati, 
+-- l'utente viene creato automaticamente. Questo script gestisce fallback o esecuzioni manuali.
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT FROM pg_catalog.pg_user WHERE usename = 'uptime_user') THEN
-        CREATE USER uptime_user WITH PASSWORD 'uptime_password';
+        EXECUTE format('CREATE USER uptime_user WITH PASSWORD %L', 'uptime_password');
     END IF;
 END
 $$;

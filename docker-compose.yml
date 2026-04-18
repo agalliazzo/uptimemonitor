@@ -3,14 +3,14 @@ services:
     image: timescale/timescaledb:latest-pg16
     container_name: uptime-db
     environment:
-      POSTGRES_DB: uptime_db
-      POSTGRES_USER: uptime_user
-      POSTGRES_PASSWORD: uptime_password
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT}:5432"
     restart: always
 
   backend:
@@ -19,11 +19,11 @@ services:
       dockerfile: backend/Dockerfile
     container_name: uptime-backend
     environment:
-      - DATABASE_URL=postgresql://uptime_user:uptime_password@db:5432/uptime_db
-      - SECRET_KEY=your-secret-key-here
-      - ALGORITHM=HS256
-      - ACCESS_TOKEN_EXPIRE_MINUTES=30
-      - INTERNAL_API_URL=http://backend:8000/api/v1/worker/check
+      - DATABASE_URL=${DATABASE_URL}
+      - SECRET_KEY=${SECRET_KEY}
+      - ALGORITHM=${ALGORITHM}
+      - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES}
+      - INTERNAL_API_URL=${INTERNAL_API_URL}
       # Per connettersi a un Docker host remoto, configurare via UI o passare qui
       # - DOCKER_HOST=tcp://192.168.2.3:2375
     volumes:
