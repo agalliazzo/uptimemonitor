@@ -82,7 +82,7 @@ CREATE TABLE IF NOT EXISTS service_checks (
     service_id INTEGER REFERENCES services(id) ON DELETE CASCADE,
     status INTEGER,
     latency FLOAT,
-    timestamp TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
+    timestamp timestamptz DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 -- Creazione hypertable (se timescale è installato)
 DO $$
