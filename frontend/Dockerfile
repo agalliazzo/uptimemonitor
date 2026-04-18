@@ -17,9 +17,11 @@ FROM nginx:alpine
 # Copia i file buildati dalla directory dist (Angular 17+ usa dist/frontend/browser)
 COPY --from=build /app/dist/frontend/browser /usr/share/nginx/html
 
-# Copia una configurazione nginx personalizzata se necessaria
-# COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Script per la sostituzione delle variabili d'ambiente a runtime
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
 
 EXPOSE 80
 
+ENTRYPOINT ["/entrypoint.sh"]
 CMD ["nginx", "-g", "daemon off;"]
