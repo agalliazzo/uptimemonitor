@@ -44,7 +44,21 @@ target_metadata = Base.metadata
 
 
 def get_url():
-    return os.getenv("DATABASE_URL", config.get_main_option("sqlalchemy.url"))
+    url = os.getenv("DATABASE_URL")
+    if not url:
+        # Tenta di costruire l'URL dalle singole variabili se DATABASE_URL manca
+        user = os.getenv("POSTGRES_USER", "user")
+        password = os.getenv("POSTGRES_PASSWORD", "pass")
+        host = os.getenv("POSTGRES_HOST", "db")
+        port = os.getenv("POSTGRES_PORT", "5432")
+        db = os.getenv("POSTGRES_DB", "dbname")
+        url = f"postgresql://{user}:{password}@{host}:{port}/{db}"
+    
+    # Assicurati che l'URL sia nel formato corretto per SQLAlchemy
+    if url and url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql://", 1)
+        
+    return url
 
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode.
