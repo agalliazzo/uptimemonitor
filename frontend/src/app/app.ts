@@ -1,18 +1,27 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { ErrorModalComponent } from './components/error-modal/error-modal';
 import { PreferencesService } from './services/preferences';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, ErrorModalComponent],
+  imports: [RouterOutlet, ErrorModalComponent, TranslateModule],
   template: `
     <router-outlet></router-outlet>
     <app-error-modal></app-error-modal>
   `
 })
-export class App {
+export class App implements OnInit {
   title = 'frontend';
-  constructor(private preferencesService: PreferencesService) {}
+  constructor(
+    private preferencesService: PreferencesService,
+    private cdr: ChangeDetectorRef
+  ) {}
+
+  ngOnInit() {
+    this.preferencesService.init();
+    this.cdr.detectChanges();
+  }
 }

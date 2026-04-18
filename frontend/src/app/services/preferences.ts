@@ -12,11 +12,9 @@ export class PreferencesService {
   constructor(
     private translate: TranslateService,
     private cookieService: CookieService
-  ) {
-    this.init();
-  }
+  ) {}
 
-  private init() {
+  public init() {
     const lang = this.getLanguage();
     this.translate.setDefaultLang('en');
     this.translate.use(lang);
