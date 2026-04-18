@@ -17,6 +17,9 @@ RUN uv sync --frozen --no-dev
 # Copia il codice dell'applicazione
 COPY backend/ ./backend/
 
+# Copia i dockerfile e le sorgenti per costruire le immagini dei workers
+COPY ../docker/ ./docker/
+
 # Espone la porta
 EXPOSE 8000
 
