@@ -20,10 +20,84 @@
     "LDAP": "LDAP Configuration",
     "DOCKER": "Docker Config",
     "PREFERENCES": "Preferences",
-    "LOGOUT": "Logout"
+    "LOGOUT": "Logout",
+    "BACK_TO_DASHBOARD": "Back to Dashboard"
+  },
+  "DOCKER": {
+    "TITLE": "Docker Configuration",
+    "SUBTITLE": "Manage Docker host connection for background workers",
+    "CONN_PARAMS": "Connection Parameters",
+    "CONN_TYPE": "Connection Type",
+    "HOST_PATH": "Host / Socket Path",
+    "SAVE_CONFIG": "Save Configuration",
+    "INFO_TITLE": "Configuration Info",
+    "INFO_1": "Standard installations usually use the Unix socket at",
+    "INFO_2": "If using TCP, ensure the Docker API is reachable and doesn't require TLS (unless configured via proxy).",
+    "INFO_3": "These settings affect how new monitoring workers are spawned."
+  },
+  "SERVICES": {
+    "ADD_SERVICE": "Add Service",
+    "NEW_SERVICE": "New Service",
+    "EDIT_SERVICE": "Edit Service",
+    "ASSIGNED_TEAM": "Assigned Team",
+    "SELECT_TEAM": "Select Team",
+    "NO_SERVICES": "No services found"
+  },
+  "USER": {
+    "ADD_USER": "Add User",
+    "NEW_USER": "New User",
+    "EDIT_USER": "Edit User",
+    "MULTI_SELECT_HINT": "Hold Ctrl (or Cmd) to select multiple teams"
+  },
+  "TEAMS": {
+    "NEW_TEAM": "New Team",
+    "EDIT_TEAM": "Edit Team",
+    "TEAM_NAME": "Team Name",
+    "TEAM_NAME_PLACEHOLDER": "Enter team name",
+    "CLOSE_FORM": "Close Form",
+    "NO_TEAMS": "No teams found"
+  },
+  "LDAP": {
+    "TITLE": "LDAP / Active Directory Configuration",
+    "ENABLED": "Enabled",
+    "SERVER_URL": "Server URL",
+    "BIND_DN": "Bind DN (Service Account)",
+    "BIND_PASSWORD": "Bind Password",
+    "USER_SEARCH": "User Search Configuration",
+    "USER_SEARCH_BASE": "User Search Base (OU)",
+    "USER_FILTER": "User Filter",
+    "USER_FILTER_HINT": "e.g. (sAMAccountName={username})",
+    "GROUP_SEARCH": "Group Search Configuration",
+    "GROUP_SEARCH_BASE": "Group Search Base (OU)",
+    "GROUP_FILTER": "Group Filter",
+    "GROUP_FILTER_HINT": "e.g. (member={dn})",
+    "GROUP_NAME_ATTR": "Group Name Attribute",
+    "SAVE_CONFIG": "Save LDAP Configuration",
+    "GROUP_MAPPINGS": "Group to Team Mappings",
+    "LDAP_GROUP": "LDAP Group",
+    "TARGET_TEAM": "Target Team",
+    "NO_MAPPINGS": "No mappings defined",
+    "ADD_MAPPING": "Add New Mapping",
+    "LDAP_GROUP_NAME": "LDAP Group Name",
+    "ASSIGN_TEAM": "Assign to Team",
+    "BTN_ADD_MAPPING": "Add Mapping"
   },
   "COMMON": {
-    "SAVE": "Save",
+    "PORT": "Port",
+    "PROTOCOL": "Protocol",
+    "HOSTNAME": "Hostname",
+    "IP": "IP Address",
+    "OPTIONAL": "Optional",
+    "REFRESH": "Refresh (s)",
+    "TIMEOUT": "Timeout (s)",
+    "VISIBILITY": "Visibility",
+    "USERNAME": "Username",
+    "PASSWORD": "Password",
+    "TEAM": "Team",
+    "IS_ACTIVE": "Active",
+    "INACTIVE": "Inactive",
+    "MEMBERS": "Members",
+    "USERS": "Users",
     "CANCEL": "Cancel",
     "EDIT": "Edit",
     "DELETE": "Delete",
@@ -40,7 +114,19 @@
     "THEME": "Theme",
     "DARK": "Dark",
     "LIGHT": "Light",
-    "SUCCESS": "Preferences saved successfully"
+    "SUCCESS": "Preferences saved successfully",
+    "LANGUAGES": {
+      "EN": "English",
+      "IT": "Italian"
+    },
+    "THEMES": {
+      "LIGHT": "Light",
+      "DARK": "Dark"
+    }
+  },
+  "LOGIN": {
+    "ADMIN_LOGIN": "Admin Login",
+    "BTN_LOGIN": "Login"
   },
   "ERRORS": {
     "UNAUTHORIZED": "Unauthorized access",

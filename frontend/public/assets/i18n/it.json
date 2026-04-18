@@ -20,10 +20,84 @@
     "LDAP": "Configurazione LDAP",
     "DOCKER": "Configurazione Docker",
     "PREFERENCES": "Preferenze",
-    "LOGOUT": "Esci"
+    "LOGOUT": "Esci",
+    "BACK_TO_DASHBOARD": "Torna alla Dashboard"
+  },
+  "DOCKER": {
+    "TITLE": "Configurazione Docker",
+    "SUBTITLE": "Gestisci la connessione all'host Docker per i worker in background",
+    "CONN_PARAMS": "Parametri di Connessione",
+    "CONN_TYPE": "Tipo di Connessione",
+    "HOST_PATH": "Host / Percorso Socket",
+    "SAVE_CONFIG": "Salva Configurazione",
+    "INFO_TITLE": "Informazioni di Configurazione",
+    "INFO_1": "Le installazioni standard solitamente usano il socket Unix in",
+    "INFO_2": "Se usi TCP, assicuratevi che l'API di Docker sia raggiungibile e non richieda TLS (a meno che non sia configurata tramite proxy).",
+    "INFO_3": "Queste impostazioni influenzano il modo in cui vengono avviati i nuovi worker di monitoraggio."
+  },
+  "SERVICES": {
+    "ADD_SERVICE": "Aggiungi Servizio",
+    "NEW_SERVICE": "Nuovo Servizio",
+    "EDIT_SERVICE": "Modifica Servizio",
+    "ASSIGNED_TEAM": "Team Assegnato",
+    "SELECT_TEAM": "Seleziona Team",
+    "NO_SERVICES": "Nessun servizio trovato"
+  },
+  "USER": {
+    "ADD_USER": "Aggiungi Utente",
+    "NEW_USER": "Nuovo Utente",
+    "EDIT_USER": "Modifica Utente",
+    "MULTI_SELECT_HINT": "Tieni premuto Ctrl (o Cmd) per selezionare più team"
+  },
+  "TEAMS": {
+    "NEW_TEAM": "Nuovo Team",
+    "EDIT_TEAM": "Modifica Team",
+    "TEAM_NAME": "Nome Team",
+    "TEAM_NAME_PLACEHOLDER": "Inserisci il nome del team",
+    "CLOSE_FORM": "Chiudi Form",
+    "NO_TEAMS": "Nessun team trovato"
+  },
+  "LDAP": {
+    "TITLE": "Configurazione LDAP / Active Directory",
+    "ENABLED": "Abilitato",
+    "SERVER_URL": "URL Server",
+    "BIND_DN": "DN di Bind (Account di Servizio)",
+    "BIND_PASSWORD": "Password di Bind",
+    "USER_SEARCH": "Configurazione Ricerca Utenti",
+    "USER_SEARCH_BASE": "Base Ricerca Utenti (OU)",
+    "USER_FILTER": "Filtro Utenti",
+    "USER_FILTER_HINT": "es. (sAMAccountName={username})",
+    "GROUP_SEARCH": "Configurazione Ricerca Gruppi",
+    "GROUP_SEARCH_BASE": "Base Ricerca Gruppi (OU)",
+    "GROUP_FILTER": "Filtro Gruppi",
+    "GROUP_FILTER_HINT": "es. (member={dn})",
+    "GROUP_NAME_ATTR": "Attributo Nome Gruppo",
+    "SAVE_CONFIG": "Salva Configurazione LDAP",
+    "GROUP_MAPPINGS": "Mappature Gruppi -> Team",
+    "LDAP_GROUP": "Gruppo LDAP",
+    "TARGET_TEAM": "Team di Destinazione",
+    "NO_MAPPINGS": "Nessuna mappatura definita",
+    "ADD_MAPPING": "Aggiungi Nuova Mappatura",
+    "LDAP_GROUP_NAME": "Nome Gruppo LDAP",
+    "ASSIGN_TEAM": "Assegna al Team",
+    "BTN_ADD_MAPPING": "Aggiungi Mappatura"
   },
   "COMMON": {
-    "SAVE": "Salva",
+    "PORT": "Porta",
+    "PROTOCOL": "Protocollo",
+    "HOSTNAME": "Hostname",
+    "IP": "Indirizzo IP",
+    "OPTIONAL": "Opzionale",
+    "REFRESH": "Aggiornamento (s)",
+    "TIMEOUT": "Timeout (s)",
+    "VISIBILITY": "Visibilità",
+    "USERNAME": "Nome Utente",
+    "PASSWORD": "Password",
+    "TEAM": "Team",
+    "IS_ACTIVE": "Attivo",
+    "INACTIVE": "Inattivo",
+    "MEMBERS": "Membri",
+    "USERS": "Utenti",
     "CANCEL": "Annulla",
     "EDIT": "Modifica",
     "DELETE": "Elimina",
@@ -40,7 +114,19 @@
     "THEME": "Tema",
     "DARK": "Scuro",
     "LIGHT": "Chiaro",
-    "SUCCESS": "Preferenze salvate con successo"
+    "SUCCESS": "Preferenze salvate con successo",
+    "LANGUAGES": {
+      "EN": "Inglese",
+      "IT": "Italiano"
+    },
+    "THEMES": {
+      "LIGHT": "Chiaro",
+      "DARK": "Scuro"
+    }
+  },
+  "LOGIN": {
+    "ADMIN_LOGIN": "Accesso Amministrazione",
+    "BTN_LOGIN": "Accedi"
   },
   "ERRORS": {
     "UNAUTHORIZED": "Accesso non autorizzato",
