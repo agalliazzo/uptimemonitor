@@ -1,0 +1,51 @@
+{
+  "DASHBOARD": {
+    "TITLE": "Uptime Monitor",
+    "RANGE": "Time Range",
+    "REFRESH": "Refresh Interval",
+    "LAST_UPDATE": "Last update",
+    "LAST_ONLINE": "Last seen online",
+    "NEVER_ONLINE": "Never seen online",
+    "UPTIME": "Uptime",
+    "AVG_LATENCY": "Avg Latency",
+    "OFFLINE": "Offline",
+    "ONLINE": "Online"
+  },
+  "ADMIN": {
+    "TITLE": "Admin Area",
+    "DASHBOARD": "Dashboard",
+    "SERVICES": "Services",
+    "USERS": "Users",
+    "TEAMS": "Teams",
+    "LDAP": "LDAP Configuration",
+    "DOCKER": "Docker Config",
+    "PREFERENCES": "Preferences",
+    "LOGOUT": "Logout"
+  },
+  "COMMON": {
+    "SAVE": "Save",
+    "CANCEL": "Cancel",
+    "EDIT": "Edit",
+    "DELETE": "Delete",
+    "ADD": "Add",
+    "ACTIONS": "Actions",
+    "NAME": "Name",
+    "STATUS": "Status",
+    "YES": "Yes",
+    "NO": "No"
+  },
+  "PREFERENCES": {
+    "TITLE": "User Preferences",
+    "LANGUAGE": "Language",
+    "THEME": "Theme",
+    "DARK": "Dark",
+    "LIGHT": "Light",
+    "SUCCESS": "Preferences saved successfully"
+  },
+  "ERRORS": {
+    "UNAUTHORIZED": "Unauthorized access",
+    "SESSION_EXPIRED": "Session expired, please login again",
+    "GENERIC": "An error occurred",
+    "LOGIN_FAILED": "Login failed, check your credentials"
+  }
+}

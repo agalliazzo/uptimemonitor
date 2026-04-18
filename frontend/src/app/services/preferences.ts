@@ -16,7 +16,6 @@ export class PreferencesService {
 
   public init() {
     const lang = this.getLanguage();
-    this.translate.setDefaultLang('en');
     this.translate.use(lang);
 
     const theme = this.getTheme();

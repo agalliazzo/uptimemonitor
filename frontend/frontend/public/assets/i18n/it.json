@@ -1,0 +1,51 @@
+{
+  "DASHBOARD": {
+    "TITLE": "Uptime Monitor",
+    "RANGE": "Intervallo Temporale",
+    "REFRESH": "Intervallo di Aggiornamento",
+    "LAST_UPDATE": "Ultimo aggiornamento",
+    "LAST_ONLINE": "Ultimo rilevamento online",
+    "NEVER_ONLINE": "Mai visto online",
+    "UPTIME": "Uptime",
+    "AVG_LATENCY": "Latenza Media",
+    "OFFLINE": "Offline",
+    "ONLINE": "Online"
+  },
+  "ADMIN": {
+    "TITLE": "Area Amministrazione",
+    "DASHBOARD": "Dashboard",
+    "SERVICES": "Servizi",
+    "USERS": "Utenti",
+    "TEAMS": "Team",
+    "LDAP": "Configurazione LDAP",
+    "DOCKER": "Configurazione Docker",
+    "PREFERENCES": "Preferenze",
+    "LOGOUT": "Esci"
+  },
+  "COMMON": {
+    "SAVE": "Salva",
+    "CANCEL": "Annulla",
+    "EDIT": "Modifica",
+    "DELETE": "Elimina",
+    "ADD": "Aggiungi",
+    "ACTIONS": "Azioni",
+    "NAME": "Nome",
+    "STATUS": "Stato",
+    "YES": "Sì",
+    "NO": "No"
+  },
+  "PREFERENCES": {
+    "TITLE": "Preferenze Utente",
+    "LANGUAGE": "Lingua",
+    "THEME": "Tema",
+    "DARK": "Scuro",
+    "LIGHT": "Chiaro",
+    "SUCCESS": "Preferenze salvate con successo"
+  },
+  "ERRORS": {
+    "UNAUTHORIZED": "Accesso non autorizzato",
+    "SESSION_EXPIRED": "Sessione scaduta, effettua nuovamente il login",
+    "GENERIC": "Si è verificato un errore",
+    "LOGIN_FAILED": "Accesso fallito, controlla le tue credenziali"
+  }
+}
