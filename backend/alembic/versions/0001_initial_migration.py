@@ -93,9 +93,9 @@ def upgrade() -> None:
     op.create_index(op.f('ix_configurations_key'), 'configurations', ['key'], unique=False)
 
     # 7. Dati iniziali
-    # Password 'admin' (generata con bcrypt rounds=12)
-    op.execute("INSERT INTO users (username, hashed_password, is_active) VALUES ('admin', '$2b$12$Ht/envGAIqYYAa.pNz45x.zaWL/tZ8mOGfN/a2CVaV9IvyGQwND1S', 1) ON CONFLICT (username) DO NOTHING;")
-    op.execute("INSERT INTO configurations (key, value) VALUES ('docker_conn_type', 'unix://'), ('docker_host', '/var/run/docker.sock'), ('docker_port', '') ON CONFLICT (key) DO NOTHING;")
+    # Rimosso l'inserimento via SQL raw perché gestito programmaticamente in app/main.py via init_initial_data
+    # Questo garantisce che i dati siano inseriti anche se le tabelle esistevano già prima di Alembic.
+    pass
 
 
 def downgrade() -> None:

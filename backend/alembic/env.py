@@ -8,7 +8,7 @@ from sqlalchemy import pool
 from alembic import context
 
 # Aggiungi il percorso del progetto per importare i modelli
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
 
 from backend.app.models.base import Base
 from backend.app.models.models import User, Service, ServiceCheck, Configuration
