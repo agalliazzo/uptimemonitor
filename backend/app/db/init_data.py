@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from backend.app.models.models import User, Configuration
+from backend.app.models.models import User, Configuration, Service
 from backend.app.core.security import get_password_hash
 import logging
 
@@ -36,3 +36,26 @@ def init_initial_data(db: Session) -> None:
             config = Configuration(key=key, value=value)
             db.add(config)
             db.commit()
+
+    # 3. Crea 2 servizi di esempio
+    google_dns = db.query(Service).filter(Service.name == "Google DNS Ping").first()
+    if not google_dns:
+        logger.info("Creating initial Google DNS Ping service...")
+        google_dns = Service(
+            name="Google DNS Ping",
+            hostname="8.8.8.8",
+            protocol="PING"
+        )
+        db.add(google_dns)
+        db.commit()
+
+    cloudflare_dns = db.query(Service).filter(Service.name == "Cloudflare DNS Ping").first()
+    if not cloudflare_dns:
+        logger.info("Creating initial Cloudflare DNS Ping service...")
+        cloudflare_dns = Service(
+            name="Cloudflare DNS Ping",
+            hostname="1.1.1.1",
+            protocol="PING"
+        )
+        db.add(cloudflare_dns)
+        db.commit()
