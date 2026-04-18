@@ -20,6 +20,12 @@ class UserBase(BaseModel):
 class UserCreate(UserBase):
     password: str
 
+class UserUpdate(BaseModel):
+    username: Optional[str] = None
+    team_id: Optional[int] = None
+    password: Optional[str] = None
+    is_active: Optional[int] = None
+
 class User(UserBase):
     id: int
     is_active: int

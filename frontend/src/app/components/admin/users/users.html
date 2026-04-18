@@ -6,26 +6,33 @@
     </button>
   </div>
 
-  <div *ngIf="showAddForm" class="card mb-4">
+  <div *ngIf="showAddForm || editingUser" class="card mb-4">
     <div class="card-body">
-      <h5 class="card-title">Nuovo Utente</h5>
-      <form (ngSubmit)="addUser()">
+      <h5 class="card-title">{{ editingUser ? 'Modifica Utente' : 'Nuovo Utente' }}</h5>
+      <form (ngSubmit)="editingUser ? updateUser() : addUser()">
         <div class="mb-3">
           <label class="form-label">Username</label>
-          <input type="text" class="form-control" [(ngModel)]="newUser.username" name="username" required>
+          <input type="text" class="form-control" [(ngModel)]="editingUser ? editingUser.username : newUser.username" name="username" required>
         </div>
-        <div class="mb-3">
+        <div class="mb-3" *ngIf="!editingUser">
           <label class="form-label">Password</label>
           <input type="password" class="form-control" [(ngModel)]="newUser.password" name="password" required>
         </div>
         <div class="mb-3">
           <label class="form-label">Team</label>
-          <select class="form-select" [(ngModel)]="newUser.team_id" name="team_id">
+          <select class="form-select" [(ngModel)]="editingUser ? editingUser.team_id : newUser.team_id" name="team_id">
             <option [ngValue]="null">Nessun Team</option>
             <option *ngFor="let team of teams" [ngValue]="team.id">{{ team.name }}</option>
           </select>
         </div>
-        <button type="submit" class="btn btn-success">Salva</button>
+        <div class="mb-3" *ngIf="editingUser">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" [(ngModel)]="editingUser.is_active" name="is_active" [id]="'activeSwitch' + editingUser.id">
+            <label class="form-check-label" [for]="'activeSwitch' + editingUser.id">Attivo</label>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-success">{{ editingUser ? 'Aggiorna' : 'Salva' }}</button>
+        <button type="button" class="btn btn-secondary ms-2" (click)="editingUser ? cancelEdit() : showAddForm = false">Annulla</button>
       </form>
     </div>
   </div>
@@ -52,6 +59,9 @@
             </span>
           </td>
           <td>
+            <button class="btn btn-sm btn-outline-primary me-2" (click)="editUser(user)">
+              <i class="bi bi-pencil"></i> Modifica
+            </button>
             <button class="btn btn-sm btn-danger" (click)="deleteUser(user.id)">
               <i class="bi bi-trash"></i> Elimina
             </button>

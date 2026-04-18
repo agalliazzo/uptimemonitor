@@ -343,6 +343,23 @@ def delete_user(user_id: int, db: Session = Depends(get_db), current_user: User 
     db.commit()
     return {"message": "User deleted"}
 
+@router.put("/users/{user_id}", response_model=schemas.User)
+def update_user(user_id: int, user_in: schemas.UserUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    db_user = db.query(User).filter(User.id == user_id).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    update_data = user_in.model_dump(exclude_unset=True)
+    if "password" in update_data:
+        update_data["hashed_password"] = security.get_password_hash(update_data.pop("password"))
+    
+    for field, value in update_data.items():
+        setattr(db_user, field, value)
+    
+    db.commit()
+    db.refresh(db_user)
+    return db_user
+
 @router.get("/configurations", response_model=List[schemas.Configuration])
 def get_configurations(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     configs = db.query(Configuration).all()

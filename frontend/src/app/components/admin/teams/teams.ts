@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../../services/api';
+import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-teams',
@@ -12,6 +13,7 @@ import { ApiService } from '../../../services/api';
 })
 export class TeamsComponent implements OnInit {
   teams: any[] = [];
+  users: any[] = [];
   newTeam = {
     name: ''
   };
@@ -19,7 +21,21 @@ export class TeamsComponent implements OnInit {
   constructor(private apiService: ApiService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
-    this.loadTeams();
+    this.loadData();
+  }
+
+  loadData(): void {
+    forkJoin({
+      teams: this.apiService.getTeams(),
+      users: this.apiService.getUsers()
+    }).subscribe({
+      next: (result) => {
+        this.teams = result.teams;
+        this.users = result.users;
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error('Error loading data:', err)
+    });
   }
 
   loadTeams(): void {
@@ -42,6 +58,10 @@ export class TeamsComponent implements OnInit {
       },
       error: (err) => console.error('Error creating team:', err)
     });
+  }
+
+  getTeamMembersCount(teamId: number): number {
+    return this.users.filter(u => u.team_id === teamId).length;
   }
 
   deleteTeam(id: number): void {

@@ -14,6 +14,7 @@ export class UsersComponent implements OnInit {
   users: any[] = [];
   teams: any[] = [];
   newUser: any = { username: '', password: '', team_id: null };
+  editingUser: any = null;
   showAddForm = false;
 
   constructor(private apiService: ApiService, private cdr: ChangeDetectorRef) {}
@@ -57,12 +58,46 @@ export class UsersComponent implements OnInit {
       next: () => {
         this.loadUsers();
         this.showAddForm = false;
-        //this.resetUserForm();
+        this.resetUserForm();
       },
       error: (err) => {
         console.error('AddUser component error:', err);
       }
     });
+  }
+
+  editUser(user: any) {
+    this.editingUser = { ...user };
+    this.showAddForm = false;
+  }
+
+  cancelEdit() {
+    this.editingUser = null;
+  }
+
+  updateUser() {
+    if (!this.editingUser) return;
+
+    const id = this.editingUser.id;
+    const updateData = {
+      username: this.editingUser.username,
+      team_id: this.editingUser.team_id,
+      is_active: this.editingUser.is_active
+    };
+
+    this.apiService.updateUser(id, updateData).subscribe({
+      next: () => {
+        this.loadUsers();
+        this.editingUser = null;
+      },
+      error: (err) => {
+        console.error('UpdateUser component error:', err);
+      }
+    });
+  }
+
+  resetUserForm() {
+    this.newUser = { username: '', password: '', team_id: null };
   }
 
   deleteUser(id: number) {
