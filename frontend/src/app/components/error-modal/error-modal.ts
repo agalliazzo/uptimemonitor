@@ -1,11 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslateModule } from '@ngx-translate/core';
 import { ErrorService } from '../../services/error';
 
 @Component({
   selector: 'app-error-modal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslateModule],
   templateUrl: './error-modal.html',
   styleUrl: './error-modal.scss'
 })

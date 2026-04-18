@@ -9,8 +9,8 @@ import { CookieService } from 'ngx-cookie-service';
 import { routes } from './app.routes';
 import { httpErrorInterceptor } from './interceptors/http-error-interceptor';
 
-export function HttpLoaderFactory(http: HttpClient) {
-  return new TranslateHttpLoader(http, './assets/i18n/', '.json');
+export function HttpLoaderFactory() {
+  return new TranslateHttpLoader();
 }
 
 export const appConfig: ApplicationConfig = {
@@ -27,7 +27,7 @@ export const appConfig: ApplicationConfig = {
         loader: {
           provide: TranslateLoader,
           useFactory: HttpLoaderFactory,
-          deps: [HttpClient]
+          deps: []
         },
         defaultLanguage: 'en'
       })

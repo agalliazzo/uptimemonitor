@@ -1,13 +1,14 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import {TranslateModule} from '@ngx-translate/core';
 import { ApiService } from '../../../services/api';
 import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-teams',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslateModule],
   templateUrl: './teams.html',
   styleUrl: './teams.scss'
 })
