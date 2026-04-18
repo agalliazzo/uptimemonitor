@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Observable, tap, of, catchError, map, throwError } from 'rxjs';
+import { Observable, tap, of, catchError, map, throwError, BehaviorSubject } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -8,8 +8,13 @@ import { environment } from '../../environments/environment';
 })
 export class AuthService {
   private apiUrl = environment.apiUrl;
+  private loggedIn = new BehaviorSubject<boolean>(this.hasToken());
 
   constructor(private http: HttpClient) { }
+
+  private hasToken(): boolean {
+    return !!localStorage.getItem('access_token');
+  }
 
   login(credentials: any): Observable<any> {
     const body = new HttpParams()
@@ -27,6 +32,7 @@ export class AuthService {
         if (response.access_token) {
           localStorage.setItem('access_token', response.access_token);
           localStorage.setItem('isLoggedIn', 'true');
+          this.loggedIn.next(true);
         }
       }),
       catchError(err => {
@@ -39,15 +45,15 @@ export class AuthService {
   logout() {
     localStorage.removeItem('access_token');
     localStorage.removeItem('isLoggedIn');
+    this.loggedIn.next(false);
   }
 
   isLoggedIn(): boolean {
-    const token = this.getToken();
-    if (!token) return false;
+    return this.loggedIn.value;
+  }
 
-    // Semplice controllo se il token esiste.
-    // In produzione si dovrebbe controllare anche la scadenza (JWT decode)
-    return true;
+  isLoggedIn$(): Observable<boolean> {
+    return this.loggedIn.asObservable();
   }
 
   getToken(): string | null {

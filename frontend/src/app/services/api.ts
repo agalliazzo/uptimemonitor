@@ -190,4 +190,13 @@ export class ApiService {
       })
     );
   }
+
+  changePassword(data: any): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/users/me/password`, data, { headers: this.getHeaders() }).pipe(
+      catchError(err => {
+        console.error('Error changing password:', err);
+        return throwError(() => err);
+      })
+    );
+  }
 }

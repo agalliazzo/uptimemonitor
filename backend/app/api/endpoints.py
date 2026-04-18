@@ -367,6 +367,16 @@ def update_user(user_id: int, user_in: schemas.UserUpdate, db: Session = Depends
     db.refresh(db_user)
     return db_user
 
+@router.put("/users/me/password")
+def change_password(password_in: schemas.UserPasswordUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    if not security.verify_password(password_in.old_password, current_user.hashed_password):
+        raise HTTPException(status_code=400, detail="Vecchia password errata")
+    
+    current_user.hashed_password = security.get_password_hash(password_in.new_password)
+    db.add(current_user)
+    db.commit()
+    return {"message": "Password aggiornata con successo"}
+
 @router.get("/configurations", response_model=List[schemas.Configuration])
 def get_configurations(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     configs = db.query(Configuration).all()

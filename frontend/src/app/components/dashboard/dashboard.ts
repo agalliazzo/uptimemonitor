@@ -6,6 +6,7 @@ import { AuthService } from '../../services/auth';
 import { ThemeSwitcherComponent } from '../theme-switcher/theme-switcher';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration, ChartOptions } from 'chart.js';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-dashboard',
@@ -16,6 +17,7 @@ import { ChartConfiguration, ChartOptions } from 'chart.js';
 })
 export class DashboardComponent implements OnInit, OnDestroy {
   services: any[] = [];
+  isLoggedIn: boolean = false;
   timeRanges = [
     { label: 'Ultimi 15 minuti', value: '15m' },
     { label: 'Ultimi 30 minuti', value: '30m' },
@@ -38,6 +40,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   selectedRefreshInterval = 60000; // Default 1 minuto
   lastUpdate: Date | null = null;
   private refreshTimer: any;
+  private authSubscription: Subscription | null = null;
 
   constructor(
     private apiService: ApiService,
@@ -45,17 +48,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef
   ) {}
 
-  get isLoggedIn(): boolean {
-    return this.authService.isLoggedIn();
-  }
-
   ngOnInit() {
-    this.loadServices();
+    this.authSubscription = this.authService.isLoggedIn$().subscribe(status => {
+      this.isLoggedIn = status;
+      this.loadServices();
+    });
     this.setupAutoRefresh();
   }
 
   ngOnDestroy() {
     this.clearAutoRefresh();
+    if (this.authSubscription) {
+      this.authSubscription.unsubscribe();
+    }
   }
 
   setupAutoRefresh() {

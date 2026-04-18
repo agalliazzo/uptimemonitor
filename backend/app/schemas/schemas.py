@@ -30,6 +30,10 @@ class UserUpdate(BaseModel):
     password: Optional[str] = None
     is_active: Optional[int] = None
 
+class UserPasswordUpdate(BaseModel):
+    old_password: str
+    new_password: str
+
 class User(UserBase):
     id: int
     is_active: int

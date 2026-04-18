@@ -1,8 +1,10 @@
 import os
 import docker
+import logging
 from sqlalchemy.orm import Session
 from backend.app.models.models import Service, ServiceProtocol, Configuration
 
+logger = logging.getLogger("uptime-monitor")
 DOCKER_IMAGE_PREFIX = "uptime-worker-"
 
 class DockerService:
@@ -30,12 +32,12 @@ class DockerService:
             return self._client
             
         try:
-            print(f"Connecting to Docker host: {full_url}")
+            logger.info(f"Connecting to Docker host: {full_url}")
             self._client = docker.DockerClient(base_url=full_url)
             self._last_host = full_url
             return self._client
         except Exception as e:
-            print(f"Error connecting to Docker host {full_url}: {e}")
+            logger.error(f"Error connecting to Docker host {full_url}: {e}")
             self._client = None
             return None
 
@@ -48,11 +50,11 @@ class DockerService:
         dockerfile_path = f"docker/workers/Dockerfile.{protocol.lower()}"
         
         if not os.path.exists(dockerfile_path):
-            print(f"Dockerfile not found: {dockerfile_path}")
+            logger.error(f"Dockerfile not found: {dockerfile_path}")
             return False
             
         try:
-            print(f"Building image {image_name}...")
+            logger.info(f"Building image {image_name}...")
             # Usiamo la directory dei worker come contesto di build
             build_context = os.path.dirname(os.path.abspath(dockerfile_path))
             result = client.images.build(
@@ -61,11 +63,10 @@ class DockerService:
                 tag=image_name,
                 rm=True
             )
-            print(f"Image {image_name} built successfully.")
-            print(result)
+            logger.info(f"Image {image_name} built successfully.")
             return True
         except Exception as e:
-            print(f"Error building image {image_name}: {e}")
+            logger.error(f"Error building image {image_name}: {e}")
             return False
 
     def create_worker(self, service: Service, db: Session):
@@ -108,9 +109,9 @@ class DockerService:
                 environment=env,
                 restart_policy={"Name": "no"}
             )
-            print(f"Worker for service {service.id} started.")
+            logger.info(f"Worker for service {service.id} started.")
         except Exception as e:
-            print(f"Error starting container for service {service.id}: {e}")
+            logger.error(f"Error starting container for service {service.id}: {e}")
 
     def initialize_workers(self, db: Session):
         services = db.query(Service).all()
