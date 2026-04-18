@@ -44,7 +44,8 @@ def init_initial_data(db: Session) -> None:
         google_dns = Service(
             name="Google DNS Ping",
             hostname="8.8.8.8",
-            protocol="PING"
+            protocol="PING",
+            port=53
         )
         db.add(google_dns)
         db.commit()
@@ -55,7 +56,8 @@ def init_initial_data(db: Session) -> None:
         cloudflare_dns = Service(
             name="Cloudflare DNS Ping",
             hostname="1.1.1.1",
-            protocol="PING"
+            protocol="PING",
+            port=53
         )
         db.add(cloudflare_dns)
         db.commit()
