@@ -1,9 +1,9 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { ApiService } from '../../services/api';
 import { AuthService } from '../../services/auth';
-import { ThemeSwitcherComponent } from '../theme-switcher/theme-switcher';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration, ChartOptions } from 'chart.js';
 import { Subscription } from 'rxjs';
@@ -11,7 +11,7 @@ import { Subscription } from 'rxjs';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterModule, BaseChartDirective, ThemeSwitcherComponent],
+  imports: [CommonModule, RouterModule, BaseChartDirective, TranslateModule],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss'
 })
@@ -19,25 +19,25 @@ export class DashboardComponent implements OnInit, OnDestroy {
   services: any[] = [];
   isLoggedIn: boolean = false;
   timeRanges = [
-    { label: 'Ultimi 15 minuti', value: '15m' },
-    { label: 'Ultimi 30 minuti', value: '30m' },
-    { label: 'Ultima 1 ora', value: '1h' },
-    { label: 'Ultime 3 ore', value: '3h' },
-    { label: 'Ultime 6 ore', value: '6h' },
-    { label: 'Ultime 12 ore', value: '12h' },
-    { label: 'Ultime 24 ore', value: '24h' },
-    { label: 'Ultimi 7 giorni', value: '7d' },
-    { label: 'Ultimi 30 giorni', value: '30d' }
+    { label: 'DASHBOARD.RANGES.15M', value: '15m' },
+    { label: 'DASHBOARD.RANGES.30M', value: '30m' },
+    { label: 'DASHBOARD.RANGES.1H', value: '1h' },
+    { label: 'DASHBOARD.RANGES.3H', value: '3h' },
+    { label: 'DASHBOARD.RANGES.6H', value: '6h' },
+    { label: 'DASHBOARD.RANGES.12H', value: '12h' },
+    { label: 'DASHBOARD.RANGES.24H', value: '24h' },
+    { label: 'DASHBOARD.RANGES.7D', value: '7d' },
+    { label: 'DASHBOARD.RANGES.30D', value: '30d' }
   ];
   selectedRange = '24h';
   refreshIntervals = [
-    { label: 'Manuale', value: 0 },
-    { label: 'Ogni 30 secondi', value: 30000 },
-    { label: 'Ogni 1 minuto', value: 60000 },
-    { label: 'Ogni 5 minuti', value: 300000 },
-    { label: 'Ogni 15 minuti', value: 900000 }
+    { label: 'DASHBOARD.REFRESH_INTERVALS.OFF', value: 0 },
+    { label: 'DASHBOARD.REFRESH_INTERVALS.30S', value: 30000 },
+    { label: 'DASHBOARD.REFRESH_INTERVALS.1M', value: 60000 },
+    { label: 'DASHBOARD.REFRESH_INTERVALS.5M', value: 300000 },
+    { label: 'DASHBOARD.REFRESH_INTERVALS.15M', value: 900000 }
   ];
-  selectedRefreshInterval = 60000; // Default 1 minuto
+  selectedRefreshInterval = 60000; // Default 1 minute
   lastUpdate: Date | null = null;
   private refreshTimer: any;
   private authSubscription: Subscription | null = null;
@@ -91,7 +91,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       next: (data) => {
         console.log('Dashboard: Services received:', data);
 
-        // Se non ci sono servizi, resettiamo l'array
+        // If there are no services, reset the array
         if (!data || data.length === 0) {
           this.services = [];
           this.lastUpdate = new Date();
@@ -99,8 +99,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
           return;
         }
 
-        // Se l'array è vuoto o la lunghezza è cambiata, resettiamo tutto
-        // Altrimenti, proviamo ad aggiornare i campi in-place per evitare il flash
+        // If the array is empty or length changed, reset everything
+        // Otherwise, try to update fields in-place to avoid flash
         if (this.services.length !== data.length) {
           this.services = data.map(s => ({
             ...s,
@@ -108,7 +108,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
             status: 'unknown'
           }));
         } else {
-          // Aggiorna solo i dati di base senza ricreare l'intero array
+          // Update only basic data without recreating the entire array
           data.forEach((newService, index) => {
             if (this.services[index].id === newService.id) {
               this.services[index].name = newService.name;
@@ -117,7 +117,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
               this.services[index].protocol = newService.protocol;
               this.services[index].visibility = newService.visibility;
             } else {
-              // Se l'ordine è cambiato o gli ID non corrispondono, resettiamo l'intero array per sicurezza
+              // If order changed or IDs don't match, reset the entire array for safety
               this.services = data.map(s => ({
                 ...s,
                 chartData: this.getInitialChartData(),
@@ -144,13 +144,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
   loadServiceChecks(service: any) {
     const range = this.selectedRange;
 
-    // Carica statistiche
+    // Load statistics
     this.apiService.getServiceStats(service.id, range, this.isLoggedIn).subscribe(stats => {
       service.stats = stats;
       this.cdr.detectChanges();
     });
 
-    // Carica last online
+    // Load last online
     this.apiService.getLastOnline(service.id, this.isLoggedIn).subscribe(lastOnline => {
       service.lastOnline = lastOnline ? lastOnline.timestamp : null;
       this.cdr.detectChanges();
@@ -161,7 +161,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         service.status = checks[checks.length - 1].status === 1 ? 'online' : 'offline';
       }
 
-      // Genera etichette fisse in base al range per evitare dilatazione
+      // Generate fixed labels based on range to avoid stretching
       const labels = this.generateTimeLabels(range);
       const data = this.alignChecksToLabels(checks, labels, range);
 
@@ -185,7 +185,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private generateTimeLabels(range: string): string[] {
     const labels: string[] = [];
     const now = new Date();
-    let count = 60; // Numero di barre predefinito
+    let count = 60; // Default number of bars
     let intervalMs = 0;
 
     if (range === '15m') intervalMs = (15 * 60 * 1000) / count;
@@ -195,8 +195,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     else if (range === '6h') intervalMs = (6 * 60 * 60 * 1000) / count;
     else if (range === '12h') intervalMs = (12 * 60 * 60 * 1000) / count;
     else if (range === '24h') intervalMs = (24 * 60 * 60 * 1000) / count;
-    else if (range === '7d') { count = 84; intervalMs = (7 * 24 * 60 * 60 * 1000) / count; } // Ogni 2 ore
-    else if (range === '30d') { count = 90; intervalMs = (30 * 24 * 60 * 60 * 1000) / count; } // Ogni 8 ore
+    else if (range === '7d') { count = 84; intervalMs = (7 * 24 * 60 * 60 * 1000) / count; } // Every 2 hours
+    else if (range === '30d') { count = 90; intervalMs = (30 * 24 * 60 * 60 * 1000) / count; } // Every 8 hours
 
     for (let i = count - 1; i >= 0; i--) {
       const d = new Date(now.getTime() - (i * intervalMs));
@@ -213,7 +213,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     checks.forEach(check => {
       const checkTime = new Date(check.timestamp).getTime();
-      // Trova l'indice più vicino
+      // Find the closest index
       let minDiff = Infinity;
       let closestIdx = -1;
 
@@ -231,7 +231,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       }
     });
 
-    // Riempi i buchi tra i check se necessario o lascia null per il futuro
+    // Fill the gaps between checks if necessary or leave null for future
     return data;
   }
 

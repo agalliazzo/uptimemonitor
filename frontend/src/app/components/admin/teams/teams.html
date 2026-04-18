@@ -1,24 +1,24 @@
 <div class="card shadow-sm mb-4">
   <div class="card-header d-flex justify-content-between align-items-center">
-    <h5 class="mb-0">Gestione Team ({{ teams.length }})</h5>
+    <h5 class="mb-0">{{ 'ADMIN.TEAMS' | translate }} ({{ teams.length }})</h5>
     <button class="btn btn-primary btn-sm" (click)="toggleForm()">
       <i class="bi" [ngClass]="showForm ? 'bi-dash-lg' : 'bi-plus-lg'"></i>
-      <span class="ms-1">{{ showForm ? 'Chiudi Form' : 'Nuovo Team' }}</span>
+      <span class="ms-1">{{ (showForm ? 'TEAMS.CLOSE_FORM' : 'TEAMS.NEW_TEAM') | translate }}</span>
     </button>
   </div>
   <div class="card-body p-0">
-    <!-- Form in-place (stile coeso con Servizi) -->
+    <!-- In-place form (cohesive style with Services) -->
     <div class="p-3 border-bottom bg-light bg-opacity-10" *ngIf="showForm">
-      <h6 class="card-title text-primary mb-3">{{ editingTeam ? 'Modifica Team' : 'Nuovo Team' }}</h6>
+      <h6 class="card-title text-primary mb-3">{{ (editingTeam ? 'TEAMS.EDIT_TEAM' : 'TEAMS.NEW_TEAM') | translate }}</h6>
       <div class="row g-3 align-items-end">
         <div class="col-md-6">
-          <label class="form-label small">Nome Team</label>
-          <input type="text" class="form-control form-control-sm" [(ngModel)]="teamForm.name" placeholder="es. Sviluppo, IT, Marketing">
+          <label class="form-label small">{{ 'TEAMS.TEAM_NAME' | translate }}</label>
+          <input type="text" class="form-control form-control-sm" [(ngModel)]="teamForm.name" [placeholder]="'TEAMS.TEAM_NAME_PLACEHOLDER' | translate">
         </div>
         <div class="col-md-6">
-          <button type="button" class="btn btn-secondary btn-sm me-2" (click)="cancelEdit()">Annulla</button>
+          <button type="button" class="btn btn-secondary btn-sm me-2" (click)="cancelEdit()">{{ 'COMMON.CANCEL' | translate }}</button>
           <button type="button" class="btn btn-success btn-sm" (click)="createTeam()">
-            {{ editingTeam ? 'Aggiorna' : 'Salva' }}
+            {{ (editingTeam ? 'COMMON.SAVE' : 'COMMON.ADD') | translate }}
           </button>
         </div>
       </div>
@@ -29,9 +29,9 @@
         <thead>
           <tr>
             <th>ID</th>
-            <th>Nome</th>
-            <th>Membri</th>
-            <th class="text-end">Azioni</th>
+            <th>{{ 'COMMON.NAME' | translate }}</th>
+            <th>{{ 'COMMON.MEMBERS' | translate }}</th>
+            <th class="text-end">{{ 'COMMON.ACTIONS' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -40,20 +40,20 @@
             <td>{{ team.name }}</td>
             <td>
               <span class="badge bg-info text-dark">
-                {{ getTeamMembersCount(team.id) }} utenti
+                {{ getTeamMembersCount(team.id) }} {{ 'COMMON.USERS' | translate | lowercase }}
               </span>
             </td>
             <td class="text-end">
-              <button (click)="editTeam(team)" class="btn btn-outline-primary btn-sm me-2">
+              <button (click)="editTeam(team)" class="btn btn-outline-primary btn-sm me-2" [title]="'COMMON.EDIT' | translate">
                 <i class="bi bi-pencil"></i>
               </button>
-              <button (click)="deleteTeam(team.id)" class="btn btn-outline-danger btn-sm">
+              <button (click)="deleteTeam(team.id)" class="btn btn-outline-danger btn-sm" [title]="'COMMON.DELETE' | translate">
                 <i class="bi bi-trash"></i>
               </button>
             </td>
           </tr>
           <tr *ngIf="teams.length === 0">
-            <td colspan="4" class="text-center py-4 text-muted">Nessun team trovato</td>
+            <td colspan="4" class="text-center py-4 text-muted">{{ 'TEAMS.NO_TEAMS' | translate }}</td>
           </tr>
         </tbody>
       </table>

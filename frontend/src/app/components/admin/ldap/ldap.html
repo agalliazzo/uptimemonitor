@@ -8,32 +8,32 @@
         <div class="col-md-7">
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">LDAP / Active Directory Configuration</h5>
+                    <h5 class="mb-0">{{ 'LDAP.TITLE' | translate }}</h5>
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" id="ldapEnabled" [(ngModel)]="config.enabled" [ngModelOptions]="{standalone: true}" (change)="config.enabled = config.enabled ? 1 : 0">
-                        <label class="form-check-label text-white" for="ldapEnabled">Enabled</label>
+                        <label class="form-check-label text-white" for="ldapEnabled">{{ 'LDAP.ENABLED' | translate }}</label>
                     </div>
                 </div>
                 <div class="card-body">
                     <form (ngSubmit)="saveConfig()">
                         <div class="row mb-3">
                             <div class="col-md-12">
-                                <label class="form-label">Server URL</label>
+                                <label class="form-label">{{ 'LDAP.SERVER_URL' | translate }}</label>
                                 <input type="text" class="form-control" [(ngModel)]="config.server_url" name="server_url" placeholder="ldap://192.168.1.10">
                             </div>
                         </div>
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <label class="form-label">Bind DN (Technical User)</label>
+                                <label class="form-label">{{ 'LDAP.BIND_DN' | translate }}</label>
                                 <input type="text" class="form-control" [(ngModel)]="config.bind_dn" name="bind_dn" placeholder="CN=admin,CN=Users,DC=example,DC=com">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Bind Password</label>
+                                <label class="form-label">{{ 'LDAP.BIND_PASSWORD' | translate }}</label>
                                 <input type="password" class="form-control" [(ngModel)]="config.bind_password" name="bind_password">
                             </div>
                         </div>
                         <hr>
-                        <h6>User Search</h6>
+                        <h6>{{ 'LDAP.USER_SEARCH' | translate }}</h6>
                         <div class="row mb-3">
                             <div class="col-md-12">
                                 <label class="form-label">Base DN</label>
@@ -42,37 +42,37 @@
                         </div>
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <label class="form-label">User Search Base (Optional)</label>
+                                <label class="form-label">{{ 'LDAP.USER_SEARCH_BASE' | translate }}</label>
                                 <input type="text" class="form-control" [(ngModel)]="config.user_search_base" name="user_search_base" placeholder="OU=People,DC=example,DC=com">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">User Filter</label>
+                                <label class="form-label">{{ 'LDAP.USER_FILTER' | translate }}</label>
                                 <input type="text" class="form-control" [(ngModel)]="config.user_filter" name="user_filter">
-                                <small class="text-muted">Use {{ '{' }}username{{ '}' }} as placeholder</small>
+                                <small class="text-muted">{{ 'LDAP.USER_FILTER_HINT' | translate }}</small>
                             </div>
                         </div>
                         <hr>
-                        <h6>Group Search & Sync</h6>
+                        <h6>{{ 'LDAP.GROUP_SEARCH' | translate }}</h6>
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <label class="form-label">Group Search Base (Optional)</label>
+                                <label class="form-label">{{ 'LDAP.GROUP_SEARCH_BASE' | translate }}</label>
                                 <input type="text" class="form-control" [(ngModel)]="config.group_search_base" name="group_search_base">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Group Filter</label>
+                                <label class="form-label">{{ 'LDAP.GROUP_FILTER' | translate }}</label>
                                 <input type="text" class="form-control" [(ngModel)]="config.group_filter" name="group_filter">
-                                <small class="text-muted">Use {{ '{' }}user_dn{{ '}' }} or {{ '{' }}username{{ '}' }}</small>
+                                <small class="text-muted">{{ 'LDAP.GROUP_FILTER_HINT' | translate }}</small>
                             </div>
                         </div>
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <label class="form-label">Group Name Attribute</label>
+                                <label class="form-label">{{ 'LDAP.GROUP_NAME_ATTR' | translate }}</label>
                                 <input type="text" class="form-control" [(ngModel)]="config.group_name_attribute" name="group_name_attribute">
                             </div>
                         </div>
 
                         <div class="text-end">
-                            <button type="submit" class="btn btn-primary">Save Configuration</button>
+                            <button type="submit" class="btn btn-primary">{{ 'LDAP.SAVE_CONFIG' | translate }}</button>
                         </div>
                     </form>
                 </div>
@@ -83,15 +83,15 @@
         <div class="col-md-5">
             <div class="card shadow-sm">
                 <div class="card-header bg-info text-white">
-                    <h5 class="mb-0">Group to Team Mappings</h5>
+                    <h5 class="mb-0">{{ 'LDAP.GROUP_MAPPINGS' | translate }}</h5>
                 </div>
                 <div class="card-body">
                     <div class="table-responsive mb-4">
                         <table class="table table-hover align-middle">
                             <thead>
                                 <tr>
-                                    <th>LDAP Group</th>
-                                    <th>Target Team</th>
+                                    <th>{{ 'LDAP.LDAP_GROUP' | translate }}</th>
+                                    <th>{{ 'LDAP.TARGET_TEAM' | translate }}</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -106,7 +106,7 @@
                                     </td>
                                 </tr>
                                 <tr *ngIf="mappings.length === 0">
-                                    <td colspan="3" class="text-center text-muted">No mappings defined</td>
+                                    <td colspan="3" class="text-center text-muted">{{ 'LDAP.NO_MAPPINGS' | translate }}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -114,18 +114,18 @@
 
                     <div class="card bg-body-tertiary border-0">
                         <div class="card-body">
-                            <h6>Add New Mapping</h6>
+                            <h6>{{ 'LDAP.ADD_MAPPING' | translate }}</h6>
                             <div class="mb-3">
-                                <label class="form-label">LDAP Group Name</label>
+                                <label class="form-label">{{ 'LDAP.LDAP_GROUP_NAME' | translate }}</label>
                                 <input type="text" class="form-control" [(ngModel)]="newMapping.ldap_group" placeholder="e.g. IT_Admins">
                             </div>
                             <div class="mb-3">
-                                <label class="form-label">Assign to Team</label>
+                                <label class="form-label">{{ 'LDAP.ASSIGN_TEAM' | translate }}</label>
                                 <select class="form-select" [(ngModel)]="newMapping.team_id">
                                     <option *ngFor="let team of teams" [value]="team.id">{{ team.name }}</option>
                                 </select>
                             </div>
-                            <button class="btn btn-success w-100" (click)="addMapping()">Add Mapping</button>
+                            <button class="btn btn-success w-100" (click)="addMapping()">{{ 'LDAP.BTN_ADD_MAPPING' | translate }}</button>
                         </div>
                     </div>
                 </div>

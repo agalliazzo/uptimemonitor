@@ -1,16 +1,16 @@
-<h3>Configurazione Docker Host</h3>
-<p class="text-muted">Configura i parametri di connessione all'host Docker per l'esecuzione dei background worker.</p>
+<h3>{{ 'DOCKER.TITLE' | translate }}</h3>
+<p class="text-muted">{{ 'DOCKER.SUBTITLE' | translate }}</p>
 
 <div class="row mt-4">
   <div class="col-md-8">
     <div class="card border-info shadow-sm">
       <div class="card-body">
-        <h5 class="card-title mb-4">Parametri di Connessione</h5>
+        <h5 class="card-title mb-4">{{ 'DOCKER.CONN_PARAMS' | translate }}</h5>
 
         <form (ngSubmit)="saveAllConfigs()">
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label small text-uppercase fw-bold">Tipo Connessione</label>
+              <label class="form-label small text-uppercase fw-bold">{{ 'DOCKER.CONN_TYPE' | translate }}</label>
               <select class="form-select shadow-sm" [(ngModel)]="configs.docker_conn_type" name="conn_type">
                 <option value="unix://">Unix Socket (unix://)</option>
                 <option value="tcp://">TCP (tcp://)</option>
@@ -18,20 +18,20 @@
             </div>
 
             <div class="col-md-5">
-              <label class="form-label small text-uppercase fw-bold">Host o Percorso</label>
+              <label class="form-label small text-uppercase fw-bold">{{ 'DOCKER.HOST_PATH' | translate }}</label>
               <input type="text" class="form-control shadow-sm" [(ngModel)]="configs.docker_host" name="host"
                      [placeholder]="configs.docker_conn_type === 'unix://' ? '/var/run/docker.sock' : '127.0.0.1'">
             </div>
 
             <div class="col-md-3" *ngIf="configs.docker_conn_type === 'tcp://'">
-              <label class="form-label small text-uppercase fw-bold">Porta</label>
+              <label class="form-label small text-uppercase fw-bold">{{ 'COMMON.PORT' | translate }}</label>
               <input type="number" class="form-control shadow-sm" [(ngModel)]="configs.docker_port" name="port" placeholder="2375">
             </div>
           </div>
 
           <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
             <button type="submit" class="btn btn-primary px-4">
-              <i class="bi bi-save me-2"></i>Salva Configurazione
+              <i class="bi bi-save me-2"></i>{{ 'DOCKER.SAVE_CONFIG' | translate }}
             </button>
           </div>
         </form>
@@ -41,11 +41,11 @@
 
   <div class="col-md-4">
     <div class="alert alert-info">
-      <h5 class="alert-heading"><i class="bi bi-info-circle me-2"></i>Nota Informativa</h5>
-      <p>L'host Docker predefinito per installazioni locali su Linux è <code>unix:///var/run/docker.sock</code>.</p>
-      <p>Per connessioni remote, abilita il demone Docker sulla porta TCP (default 2375 o 2376 per TLS).</p>
+      <h5 class="alert-heading"><i class="bi bi-info-circle me-2"></i>{{ 'DOCKER.INFO_TITLE' | translate }}</h5>
+      <p>{{ 'DOCKER.INFO_1' | translate }} <code>unix:///var/run/docker.sock</code>.</p>
+      <p>{{ 'DOCKER.INFO_2' | translate }}</p>
       <hr>
-      <p class="mb-0 small">Assicurarsi che l'utente che esegue il backend abbia i permessi necessari per accedere al socket o all'endpoint di rete.</p>
+      <p class="mb-0 small">{{ 'DOCKER.INFO_3' | translate }}</p>
     </div>
   </div>
 </div>

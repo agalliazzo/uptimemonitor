@@ -112,8 +112,8 @@ class LdapManager:
         # Update user teams
         if target_team_ids:
             # Remove old mappings (optional: maybe keep manually assigned ones? 
-            # Requisito dice: "poter associare gruppi LDAP a team in modo 1 a 1"
-            # Quindi sincronizziamo i team mappati.
+            # Requirement says: "associate LDAP groups to teams in 1 to 1 mode"
+            # So we sync the mapped teams.
             
             # Clear current teams that are managed by LDAP mappings
             # managed_team_ids = [m.team_id for m in mappings]

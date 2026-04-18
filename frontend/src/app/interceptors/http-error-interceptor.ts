@@ -12,32 +12,32 @@ export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      let errorMessage = 'Si è verificato un errore imprevisto.';
+      let errorMessage = 'An unexpected error occurred.';
 
       if (error.status === 401) {
-        // Token scaduto o non valido
+        // Token expired or invalid
         authService.logout();
         router.navigate(['/login']);
-        errorMessage = 'Sessione scaduta o non valida. Effettua nuovamente il login.';
+        errorMessage = 'Session expired or invalid. Please login again.';
       } else if (error.error instanceof ErrorEvent) {
-        // Errore lato client
-        errorMessage = `Errore: ${error.error.message}`;
+        // Client-side error
+        errorMessage = `Error: ${error.error.message}`;
       } else {
-        // Errore lato server
+        // Server-side error
         if (error.status === 422) {
-          // Gestione specifica per errori di validazione FastAPI
+          // Specific handling for FastAPI validation errors
           const detail = error.error?.detail;
           if (Array.isArray(detail)) {
-            errorMessage = 'Errore di validazione: ' + detail.map(d => `${d.loc.join('.')}: ${d.msg}`).join(', ');
+            errorMessage = 'Validation error: ' + detail.map(d => `${d.loc.join('.')}: ${d.msg}`).join(', ');
           } else if (typeof detail === 'string') {
             errorMessage = detail;
           } else {
-            errorMessage = 'Dati inviati non validi (422).';
+            errorMessage = 'Invalid data sent (422).';
           }
         } else if (error.error?.detail) {
           errorMessage = error.error.detail;
         } else {
-          errorMessage = `Codice Errore: ${error.status}\nMessaggio: ${error.message}`;
+          errorMessage = `Error Code: ${error.status}\nMessage: ${error.message}`;
         }
       }
 

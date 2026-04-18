@@ -22,8 +22,8 @@ export class LoginComponent {
     this.authService.login(this.credentials).subscribe({
       next: () => this.router.navigate(['/admin']),
       error: (err) => {
-        // L'interceptor mostrerà la modal, ma possiamo anche tenere l'errore locale per il form
-        this.error = 'Credenziali non valide';
+        // The interceptor will show the modal, but we can also keep the local error for the form
+        this.error = 'Invalid credentials';
         console.error('Login error:', err);
       }
     });

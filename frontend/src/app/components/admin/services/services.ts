@@ -74,7 +74,7 @@ export class ServicesComponent implements OnInit {
   }
 
   addService() {
-    // Pulisce il payload per evitare errori 422
+    // Clean the payload to avoid 422 errors
     const payload = { ...this.newService };
     if (!payload.ip || payload.ip.trim() === '') {
       delete payload.ip;
@@ -89,7 +89,7 @@ export class ServicesComponent implements OnInit {
         this.resetForm();
       },
       error: (err) => {
-        // L'interceptor gestirà la visualizzazione della modal
+        // The interceptor will handle displaying the modal
         console.error('AddService component error:', err);
       }
     });

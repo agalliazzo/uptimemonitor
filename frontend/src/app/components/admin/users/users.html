@@ -1,38 +1,38 @@
 <div class="mt-3">
   <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3>Gestione Utenti ({{ users.length }})</h3>
+    <h3>{{ 'ADMIN.USERS' | translate }} ({{ users.length }})</h3>
     <button class="btn btn-primary" (click)="showAddForm = !showAddForm">
-      {{ showAddForm ? 'Annulla' : 'Aggiungi Utente' }}
+      {{ (showAddForm ? 'COMMON.CANCEL' : 'USER.ADD_USER') | translate }}
     </button>
   </div>
 
   <div *ngIf="showAddForm || editingUser" class="card mb-4">
     <div class="card-body">
-      <h5 class="card-title">{{ editingUser ? 'Modifica Utente' : 'Nuovo Utente' }}</h5>
+      <h5 class="card-title">{{ (editingUser ? 'USER.EDIT_USER' : 'USER.NEW_USER') | translate }}</h5>
       <form (ngSubmit)="editingUser ? updateUser() : addUser()">
         <div class="mb-3">
-          <label class="form-label">Username</label>
+          <label class="form-label">{{ 'COMMON.USERNAME' | translate }}</label>
           <input type="text" class="form-control" [(ngModel)]="userForm.username" name="username" required>
         </div>
         <div class="mb-3" *ngIf="!editingUser">
-          <label class="form-label">Password</label>
+          <label class="form-label">{{ 'COMMON.PASSWORD' | translate }}</label>
           <input type="password" class="form-control" [(ngModel)]="userForm.password" name="password" required>
         </div>
         <div class="mb-3">
-          <label class="form-label">Teams</label>
+          <label class="form-label">{{ 'ADMIN.TEAMS' | translate }}</label>
           <select class="form-select" [(ngModel)]="userForm.team_ids" name="team_ids" multiple>
             <option *ngFor="let team of teams" [value]="team.id">{{ team.name }}</option>
           </select>
-          <small class="text-muted">Tieni premuto Ctrl (o Cmd) per selezionare più team</small>
+          <small class="text-muted">{{ 'USER.MULTI_SELECT_HINT' | translate }}</small>
         </div>
         <div class="mb-3" *ngIf="editingUser">
           <div class="form-check form-switch">
             <input class="form-check-input" type="checkbox" [(ngModel)]="userForm.is_active" name="is_active" [id]="'activeSwitch' + editingUser.id">
-            <label class="form-check-label" [for]="'activeSwitch' + editingUser.id">Attivo</label>
+            <label class="form-check-label" [for]="'activeSwitch' + editingUser.id">{{ 'COMMON.IS_ACTIVE' | translate }}</label>
           </div>
         </div>
-        <button type="submit" class="btn btn-success">{{ editingUser ? 'Aggiorna' : 'Salva' }}</button>
-        <button type="button" class="btn btn-secondary ms-2" (click)="editingUser ? cancelEdit() : showAddForm = false">Annulla</button>
+        <button type="submit" class="btn btn-success">{{ (editingUser ? 'COMMON.SAVE' : 'COMMON.ADD') | translate }}</button>
+        <button type="button" class="btn btn-secondary ms-2" (click)="editingUser ? cancelEdit() : showAddForm = false">{{ 'COMMON.CANCEL' | translate }}</button>
       </form>
     </div>
   </div>
@@ -42,10 +42,10 @@
       <thead>
         <tr>
           <th>ID</th>
-          <th>Username</th>
-          <th>Team</th>
-          <th>Stato</th>
-          <th>Azioni</th>
+          <th>{{ 'COMMON.USERNAME' | translate }}</th>
+          <th>{{ 'COMMON.TEAM' | translate }}</th>
+          <th>{{ 'COMMON.STATUS' | translate }}</th>
+          <th>{{ 'COMMON.ACTIONS' | translate }}</th>
         </tr>
       </thead>
       <tbody>
@@ -55,15 +55,15 @@
           <td>{{ getTeamNames(user) }}</td>
           <td>
             <span class="badge" [ngClass]="user.is_active ? 'bg-success' : 'bg-danger'">
-              {{ user.is_active ? 'Attivo' : 'Inattivo' }}
+              {{ (user.is_active ? 'COMMON.IS_ACTIVE' : 'COMMON.INACTIVE') | translate }}
             </span>
           </td>
           <td>
             <button class="btn btn-sm btn-outline-primary me-2" (click)="editUser(user)">
-              <i class="bi bi-pencil"></i> Modifica
+              <i class="bi bi-pencil"></i> {{ 'COMMON.EDIT' | translate }}
             </button>
             <button class="btn btn-sm btn-danger" (click)="deleteUser(user.id)">
-              <i class="bi bi-trash"></i> Elimina
+              <i class="bi bi-trash"></i> {{ 'COMMON.DELETE' | translate }}
             </button>
           </td>
         </tr>

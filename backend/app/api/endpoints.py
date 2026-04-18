@@ -22,7 +22,7 @@ def get_current_user(db: Session = Depends(get_db), token: str = Depends(oauth2_
     print(f"DEBUG: Validating token: {token[:10]}...")
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Could not validate credentials",
+        detail="ERRORS.UNAUTHORIZED",
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
@@ -44,7 +44,7 @@ def get_current_user(db: Session = Depends(get_db), token: str = Depends(oauth2_
 
 @router.post("/login/access-token", response_model=schemas.Token)
 def login_access_token(db: Session = Depends(get_db), form_data: OAuth2PasswordRequestForm = Depends()):
-    # Try LDAP first if enabled
+    # LDAP authentication
     ldap_user = LdapManager.authenticate(db, form_data.username, form_data.password)
     if ldap_user:
         user = LdapManager.sync_user(db, ldap_user)
@@ -54,12 +54,12 @@ def login_access_token(db: Session = Depends(get_db), form_data: OAuth2PasswordR
         if not user or not security.verify_password(form_data.password, user.hashed_password):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Incorrect username or password",
+                detail="ERRORS.INCORRECT_LOGIN",
                 headers={"WWW-Authenticate": "Bearer"},
             )
     
     if not user.is_active:
-        raise HTTPException(status_code=400, detail="Inactive user")
+        raise HTTPException(status_code=400, detail="ERRORS.INACTIVE_USER")
 
     access_token_expires = timedelta(minutes=security.ACCESS_TOKEN_EXPIRE_MINUTES)
     return {
@@ -101,7 +101,7 @@ def get_current_user_optional(db: Session = Depends(get_db), token: str = Depend
 def get_services(db: Session = Depends(get_db), current_user: User = Depends(get_current_user_optional)):
     query = db.query(Service)
     if current_user:
-        # Se loggato: PUBLIC OR OWNER OR (TEAM AND SAME TEAM)
+        # If logged in: PUBLIC OR OWNER OR (TEAM AND SAME TEAM)
         user_team_ids = [team.id for team in current_user.teams]
         
         query = query.filter(
@@ -112,7 +112,7 @@ def get_services(db: Session = Depends(get_db), current_user: User = Depends(get
             )
         )
     else:
-        # Se non loggato: solo PUBLIC
+        # If not logged in: only PUBLIC
         query = query.filter(Service.visibility == ServiceVisibility.PUBLIC)
     
     services = query.all()
@@ -120,28 +120,28 @@ def get_services(db: Session = Depends(get_db), current_user: User = Depends(get
 
 @router.get("/services/{service_id}/checks", response_model=List[schemas.ServiceCheck])
 def get_service_checks(service_id: int, range: str = "1h", db: Session = Depends(get_db), current_user: User = Depends(get_current_user_optional)):
-    # Verifica permessi sul servizio
+    # Verify permissions on the service
     service = db.query(Service).filter(Service.id == service_id).first()
     if not service:
         raise HTTPException(status_code=404, detail="Service not found")
     
     if service.visibility != ServiceVisibility.PUBLIC:
         if not current_user:
-            raise HTTPException(status_code=401, detail="Authentication required for this service")
+            raise HTTPException(status_code=401, detail="ERRORS.UNAUTHORIZED")
         
-        # OWNER può sempre vedere
+        # OWNER can always see
         if service.owner_id == current_user.id:
             pass
         elif service.visibility == ServiceVisibility.TEAM:
-            # Verifica se l'utente appartiene al team del servizio
+            # Check if user belongs to the service's team
             user_team_ids = [team.id for team in current_user.teams]
             if service.team_id not in user_team_ids:
                 raise HTTPException(status_code=403, detail="Not authorized for this team's service")
         else:
-            # PRIVATE e non owner
+            # PRIVATE and not owner
             raise HTTPException(status_code=403, detail="Private service")
 
-    # Logica di filtro temporale semplificata per ora
+    # Simplified time filtering logic for now
     query = db.query(ServiceCheck).filter(ServiceCheck.service_id == service_id)
     
     now = datetime.utcnow()
@@ -169,14 +169,14 @@ def get_service_checks(service_id: int, range: str = "1h", db: Session = Depends
 
 @router.get("/services/{service_id}/stats", response_model=schemas.ServiceStats)
 def get_service_stats(service_id: int, range: str = "24h", db: Session = Depends(get_db), current_user: User = Depends(get_current_user_optional)):
-    # Verifica permessi sul servizio (riutilizziamo la stessa logica di get_service_checks)
+    # Verify permissions on the service (reuse the same logic as get_service_checks)
     service = db.query(Service).filter(Service.id == service_id).first()
     if not service:
         raise HTTPException(status_code=404, detail="Service not found")
     
     if service.visibility != ServiceVisibility.PUBLIC:
         if not current_user:
-            raise HTTPException(status_code=401, detail="Authentication required")
+            raise HTTPException(status_code=401, detail="ERRORS.UNAUTHORIZED")
         if service.owner_id != current_user.id:
             if service.visibility == ServiceVisibility.TEAM:
                 user_team_ids = [team.id for team in current_user.teams]
@@ -236,14 +236,14 @@ def get_service_stats(service_id: int, range: str = "24h", db: Session = Depends
 
 @router.get("/services/{service_id}/last-online", response_model=Optional[schemas.ServiceCheck])
 def get_last_online(service_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_optional)):
-    # Verifica permessi sul servizio
+    # Verify permissions on the service
     service = db.query(Service).filter(Service.id == service_id).first()
     if not service:
         raise HTTPException(status_code=404, detail="Service not found")
     
     if service.visibility != ServiceVisibility.PUBLIC:
         if not current_user:
-            raise HTTPException(status_code=401, detail="Authentication required")
+            raise HTTPException(status_code=401, detail="ERRORS.UNAUTHORIZED")
         if service.owner_id != current_user.id:
             if service.visibility == ServiceVisibility.TEAM:
                 user_team_ids = [team.id for team in current_user.teams]
@@ -270,14 +270,14 @@ def create_service(service: schemas.ServiceCreate, db: Session = Depends(get_db)
         db.refresh(db_service)
         
         logger.info(f"Service {db_service.id} created in DB, starting docker worker...")
-        # Avvia il worker docker
+        # Start the docker worker
         docker_service.create_worker(db_service, db)
         
         return db_service
     except Exception as e:
         logger.error(f"Error creating service: {str(e)}", exc_info=True)
         db.rollback()
-        raise HTTPException(status_code=500, detail=f"Errore nella creazione del servizio: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Error creating service: {str(e)}")
 
 @router.delete("/services/{service_id}")
 def delete_service(service_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
@@ -285,11 +285,11 @@ def delete_service(service_id: int, db: Session = Depends(get_db), current_user:
     if not db_service:
         raise HTTPException(status_code=404, detail="Service not found")
     
-    # Solo il proprietario può eliminare (o un admin se volessimo, ma qui current_user è genericamente chiunque loggato)
+    # Only the owner can delete (or an admin if we wanted to, but here current_user is generically anyone logged in)
     if db_service.owner_id != current_user.id:
         raise HTTPException(status_code=403, detail="Not authorized to delete this service")
     
-    # Rimuove il worker docker
+    # Removes the docker worker
     docker_service.remove_worker(service_id, db)
     
     db.delete(db_service)
@@ -318,14 +318,14 @@ def update_service(
         db.commit()
         db.refresh(db_service)
         
-        # Riavvia il worker con i nuovi parametri
+        # Restart the worker with new parameters
         docker_service.create_worker(db_service, db)
         
         return db_service
     except Exception as e:
         logger.error(f"Error updating service: {str(e)}", exc_info=True)
         db.rollback()
-        raise HTTPException(status_code=500, detail=f"Errore nell'aggiornamento del servizio: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Error updating service: {str(e)}")
 
 @router.get("/users", response_model=List[schemas.User])
 def get_users(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):

@@ -2,24 +2,25 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
 import { AuthService } from '../../services/auth';
 import { ApiService } from '../../services/api';
-import { ThemeSwitcherComponent } from '../theme-switcher/theme-switcher';
 
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, ThemeSwitcherComponent],
+  imports: [CommonModule, RouterModule, FormsModule, TranslateModule],
   templateUrl: './admin.html',
   styleUrl: './admin.scss'
 })
 export class AdminComponent {
   navItems = [
-    { label: 'Servizi', path: 'services', icon: 'bi-server' },
-    { label: 'Team', path: 'teams', icon: 'bi-microsoft-teams' },
-    { label: 'Utenti', path: 'users', icon: 'bi-people' },
-    { label: 'LDAP', path: 'ldap', icon: 'bi-shield-lock' },
-    { label: 'Docker Config', path: 'docker', icon: 'bi-docker' }
+    { label: 'ADMIN.SERVICES', path: 'services', icon: 'bi-server' },
+    { label: 'ADMIN.TEAMS', path: 'teams', icon: 'bi-microsoft-teams' },
+    { label: 'ADMIN.USERS', path: 'users', icon: 'bi-people' },
+    { label: 'ADMIN.LDAP', path: 'ldap', icon: 'bi-shield-lock' },
+    { label: 'ADMIN.DOCKER', path: 'docker', icon: 'bi-docker' },
+    { label: 'ADMIN.PREFERENCES', path: 'preferences', icon: 'bi-gear' }
   ];
 
   showPasswordForm = false;
@@ -57,7 +58,7 @@ export class AdminComponent {
 
   changePassword() {
     if (this.passwordData.new_password !== this.passwordData.confirm_password) {
-      alert('Le password non coincidono');
+      alert('Passwords do not match');
       return;
     }
 
@@ -66,11 +67,11 @@ export class AdminComponent {
       new_password: this.passwordData.new_password
     }).subscribe({
       next: () => {
-        alert('Password aggiornata con successo');
+        alert('Password updated successfully');
         this.togglePasswordForm();
       },
       error: (err) => {
-        // L'errore viene già gestito dall'interceptor tramite ErrorService
+        // The error is already handled by the interceptor via ErrorService
       }
     });
   }

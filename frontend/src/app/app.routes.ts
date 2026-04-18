@@ -7,11 +7,13 @@ import { ServicesComponent } from './components/admin/services/services';
 import { DockerConfigComponent } from './components/admin/docker-config/docker-config';
 import { TeamsComponent } from './components/admin/teams/teams';
 import { LdapComponent } from './components/admin/ldap/ldap';
+import { PreferencesComponent } from './components/preferences/preferences';
 import { authGuard } from './auth.guard';
 
 export const routes: Routes = [
   { path: '', component: DashboardComponent },
   { path: 'login', component: LoginComponent },
+  { path: 'preferences', component: PreferencesComponent },
   {
     path: 'admin',
     component: AdminComponent,
@@ -22,6 +24,7 @@ export const routes: Routes = [
       { path: 'teams', component: TeamsComponent },
       { path: 'docker', component: DockerConfigComponent },
       { path: 'ldap', component: LdapComponent },
+      { path: 'preferences', component: PreferencesComponent },
       { path: '', redirectTo: 'services', pathMatch: 'full' }
     ]
   },

@@ -8,7 +8,7 @@ from sqlalchemy import pool
 
 from alembic import context
 
-# Aggiungi il percorso del progetto per importare i modelli
+# Add project path to import models
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
 
 from backend.app.models.base import Base
@@ -22,7 +22,7 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# Sovrascrivi il livello di log se impostato tramite variabile d'ambiente
+# Overwrite log level if set via environment variable
 log_level = os.getenv("LOG_LEVEL")
 if log_level:
     level = getattr(logging, log_level.upper(), None)

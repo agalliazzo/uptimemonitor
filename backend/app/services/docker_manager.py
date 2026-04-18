@@ -55,7 +55,7 @@ class DockerService:
             
         try:
             logger.info(f"Building image {image_name}...")
-            # Usiamo la directory dei worker come contesto di build
+            # Use the workers directory as the build context
             build_context = os.path.dirname(os.path.abspath(dockerfile_path))
             client.images.build(
                 path=build_context,
@@ -76,7 +76,7 @@ class DockerService:
         
         image_name = f"{DOCKER_IMAGE_PREFIX}{service.protocol.lower()}"
         
-        # Verifica se l'immagine esiste, altrimenti prova a buildarla
+        # Check if the image exists, otherwise try to build it
         try:
             client.images.get(image_name)
         except docker.errors.ImageNotFound:
@@ -85,7 +85,7 @@ class DockerService:
 
         container_name = f"uptime-worker-{service.id}"
         
-        # Rimuove il container se esiste già
+        # Remove the container if it already exists
         try:
             existing = client.containers.get(container_name)
             existing.remove(force=True)

@@ -3,14 +3,14 @@
   <div class="modal-dialog modal-dialog-centered" role="document">
     <div class="modal-content">
       <div class="modal-header bg-danger text-white">
-        <h5 class="modal-title">Errore di Sistema</h5>
+        <h5 class="modal-title">{{ 'COMMON.SYSTEM_ERROR' | translate }}</h5>
         <button type="button" class="btn-close btn-close-white" (click)="clearError()"></button>
       </div>
       <div class="modal-body">
         <p>{{ errorMessage }}</p>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="clearError()">Chiudi</button>
+        <button type="button" class="btn btn-secondary" (click)="clearError()">{{ 'COMMON.CLOSE' | translate }}</button>
       </div>
     </div>
   </div>

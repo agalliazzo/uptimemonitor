@@ -6,7 +6,7 @@ import logging
 logger = logging.getLogger("uptime-monitor")
 
 def init_initial_data(db: Session) -> None:
-    # 1. Crea utente admin se non esiste
+    # 1. Create admin user if it doesn't exist
     admin_user = db.query(User).filter(User.username == "admin").first()
     if not admin_user:
         logger.info("Creating initial admin user...")
@@ -22,7 +22,7 @@ def init_initial_data(db: Session) -> None:
     else:
         logger.info("Admin user already exists.")
 
-    # 2. Crea configurazioni Docker se non esistono
+    # 2. Create Docker configurations if they don't exist
     configs = {
         "docker_conn_type": "unix://",
         "docker_host": "/var/run/docker.sock",
@@ -37,7 +37,7 @@ def init_initial_data(db: Session) -> None:
             db.add(config)
             db.commit()
 
-    # 3. Crea 2 servizi di esempio
+    # 3. Create 2 example services
     google_dns = db.query(Service).filter(Service.name == "Google DNS Ping").first()
     if not google_dns:
         logger.info("Creating initial Google DNS Ping service...")
@@ -62,7 +62,7 @@ def init_initial_data(db: Session) -> None:
         db.add(cloudflare_dns)
         db.commit()
 
-    # 4. Crea un team di default
+    # 4. Create a default team
     team = db.query(Team).filter(Team.name == "Default Team").first()
     if not team:
         logger.info("Creating initial Default Team...")
@@ -70,7 +70,7 @@ def init_initial_data(db: Session) -> None:
         db.add(team)
         db.commit()
 
-    # 5. Crea configurazione LDAP di default
+    # 5. Create default LDAP configuration
     ldap_config = db.query(LdapConfig).first()
     if not ldap_config:
         logger.info("Creating initial LDAP configuration...")

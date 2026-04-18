@@ -1,33 +1,35 @@
 <div class="container mt-4">
   <div class="d-flex justify-content-between align-items-center mb-4">
     <div class="d-flex align-items-center gap-3">
-      <app-theme-switcher></app-theme-switcher>
-      <h1 class="mb-0">Uptime Monitor</h1>
+      <h1 class="mb-0">{{ 'DASHBOARD.TITLE' | translate }}</h1>
       <span *ngIf="lastUpdate" class="text-muted small ms-2 align-self-end mb-1">
-        Last update: {{ lastUpdate | date:'HH:mm:ss' }}
+        {{ 'DASHBOARD.LAST_UPDATE' | translate }}: {{ lastUpdate | date:'HH:mm:ss' }}
       </span>
     </div>
     <div class="d-flex gap-3 align-items-center">
       <div class="input-group input-group-sm w-auto">
-        <span class="input-group-text"><i class="bi bi-clock-history"></i> Range</span>
+        <span class="input-group-text"><i class="bi bi-clock-history"></i> {{ 'DASHBOARD.RANGE' | translate }}</span>
         <select class="form-select" (change)="onRangeChange(t.value)" #t>
           <option *ngFor="let range of timeRanges" [value]="range.value" [selected]="range.value === selectedRange">
-            {{ range.label }}
+            {{ range.label | translate }}
           </option>
         </select>
       </div>
 
       <div class="input-group input-group-sm w-auto">
-        <span class="input-group-text"><i class="bi bi-arrow-clockwise"></i> Refresh</span>
+        <span class="input-group-text"><i class="bi bi-arrow-clockwise"></i> {{ 'DASHBOARD.REFRESH' | translate }}</span>
         <select class="form-select" (change)="onRefreshIntervalChange(+r.value)" #r>
           <option *ngFor="let interval of refreshIntervals" [value]="interval.value" [selected]="interval.value === selectedRefreshInterval">
-            {{ interval.label }}
+            {{ interval.label | translate }}
           </option>
         </select>
       </div>
 
-      <a *ngIf="isLoggedIn" routerLink="/admin" class="btn btn-primary btn-sm">Area Admin</a>
-      <a *ngIf="!isLoggedIn" routerLink="/login" class="btn btn-outline-secondary btn-sm">Login</a>
+      <a routerLink="/preferences" class="btn btn-outline-secondary btn-sm" [title]="'DASHBOARD.PREFERENCES' | translate">
+        <i class="bi bi-gear"></i>
+      </a>
+      <a *ngIf="isLoggedIn" routerLink="/admin" class="btn btn-primary btn-sm">{{ 'DASHBOARD.ADMIN_AREA' | translate }}</a>
+      <a *ngIf="!isLoggedIn" routerLink="/login" class="btn btn-outline-secondary btn-sm">{{ 'DASHBOARD.LOGIN' | translate }}</a>
     </div>
   </div>
 
@@ -44,17 +46,17 @@
             </h5>
             <div class="d-flex align-items-center gap-2 mb-1" *ngIf="service.stats">
               <span class="text-success small fw-bold" [ngClass]="{'text-danger': service.stats.uptime_percentage < 99}">
-                {{ service.stats.uptime_percentage }}% uptime
+                {{ service.stats.uptime_percentage }}% {{ 'DASHBOARD.UPTIME' | translate }}
               </span>
               <span class="text-muted small" *ngIf="service.stats.avg_latency">
-                • {{ service.stats.avg_latency }}ms
+                • {{ service.stats.avg_latency }}ms {{ 'DASHBOARD.AVG_LATENCY' | translate }}
               </span>
             </div>
             <div class="text-muted small mb-0">
               <div class="d-flex align-items-center">
-                <span>Last seen online:</span>
+                <span>{{ 'DASHBOARD.LAST_SEEN' | translate }}:</span>
                 <span *ngIf="service.lastOnline" class="fw-bold ms-1">{{ service.lastOnline | date:'dd/MM/yyyy HH:mm:ss' }}</span>
-                <span *ngIf="!service.lastOnline" class="text-warning fw-bold ms-1">Never seen online</span>
+                <span *ngIf="!service.lastOnline" class="text-warning fw-bold ms-1">{{ 'DASHBOARD.NEVER_SEEN' | translate }}</span>
                 <span *ngIf="service.visibility !== 'PUBLIC'" class="badge ms-2" [ngClass]="{
                   'bg-warning text-dark': service.visibility === 'TEAM',
                   'bg-secondary': service.visibility === 'PRIVATE'

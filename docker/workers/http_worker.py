@@ -15,7 +15,7 @@ def check_http(host, port, timeout):
         start_time = time.time()
         requests.get(url, timeout=timeout)
         latency = (time.time() - start_time) * 1000
-        # Consideriamo online se risponde (indipendentemente dallo status code come da specifica)
+        # We consider it online if it responds (regardless of status code as per specification)
         return 1, latency
     except Exception:
         return 0, 0

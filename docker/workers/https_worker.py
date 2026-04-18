@@ -17,11 +17,11 @@ def check_https(host, port, timeout):
     url = f"https://{host}:{port}" if port != 443 else f"https://{host}"
     try:
         start_time = time.time()
-        # Per il monitoraggio di base, consideriamo online se il server risponde, 
-        # ignorando eventuali errori di certificato (verify=False) per massimizzare la compatibilità.
+        # For basic monitoring, we consider it online if the server responds,
+        # ignoring potential certificate errors (verify=False) to maximize compatibility.
         requests.get(url, timeout=timeout, verify=False)
         latency = (time.time() - start_time) * 1000
-        # Come da specifica: se accetta la connessione è considerato online
+        # As per specification: if it accepts the connection it is considered online
         return 1, latency
     except Exception:
         return 0, 0

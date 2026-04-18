@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ErrorModalComponent } from './components/error-modal/error-modal';
-import { ThemeService } from './services/theme';
+import { PreferencesService } from './services/preferences';
 
 @Component({
   selector: 'app-root',
@@ -14,5 +14,5 @@ import { ThemeService } from './services/theme';
 })
 export class App {
   title = 'frontend';
-  constructor(private themeService: ThemeService) {}
+  constructor(private preferencesService: PreferencesService) {}
 }

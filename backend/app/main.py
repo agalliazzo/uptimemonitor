@@ -10,7 +10,7 @@ from alembic import command
 import logging
 import os
 
-# Configurazione logging
+# Logging configuration
 log_level_str = os.getenv("LOG_LEVEL", "WARNING").upper()
 log_level = getattr(logging, log_level_str, logging.WARNING)
 
@@ -35,7 +35,7 @@ app.add_middleware(
 
 def run_migrations():
     logger.info("Running database migrations...")
-    # Il file alembic.ini è ora nella root del container (/app/alembic.ini)
+    # The alembic.ini file is now in the container root (/app/alembic.ini)
     alembic_cfg = Config("alembic.ini")
     command.upgrade(alembic_cfg, "head")
 
@@ -45,9 +45,9 @@ def on_startup():
     
     db = SessionLocal()
     try:
-        # Carica i dati iniziali se mancano
+        # Load initial data if missing
         init_initial_data(db)
-        # Inizializza i worker docker per i servizi esistenti
+        # Initialize docker workers for existing services
         docker_service.initialize_workers(db)
     finally:
         db.close()
