@@ -1,7 +1,5 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from backend.app.models.base import Base
-from backend.app.models.models import User, Service, ServiceCheck, Configuration
 import os
 
 DATABASE_URL = os.getenv("DATABASE_URL", "")

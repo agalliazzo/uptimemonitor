@@ -6,7 +6,6 @@ from backend.app.db.init_data import init_initial_data
 from backend.app.services.docker_manager import docker_service
 from alembic.config import Config
 from alembic import command
-import os
 
 import logging
 

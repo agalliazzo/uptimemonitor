@@ -83,6 +83,7 @@ def create_service_check(check: schemas.ServiceCheckCreate, db: Session = Depend
     db.commit()
     return db_check
 
+# ruff: noqa: E722
 def get_current_user_optional(db: Session = Depends(get_db), token: str = Depends(oauth2_scheme_optional)):
     if not token:
         return None
@@ -186,15 +187,24 @@ def get_service_stats(service_id: int, range: str = "24h", db: Session = Depends
 
     now = datetime.utcnow()
     start_time = now - timedelta(hours=24) # Default
-    if range == "15m": start_time = now - timedelta(minutes=15)
-    elif range == "30m": start_time = now - timedelta(minutes=30)
-    elif range == "1h": start_time = now - timedelta(hours=1)
-    elif range == "3h": start_time = now - timedelta(hours=3)
-    elif range == "6h": start_time = now - timedelta(hours=6)
-    elif range == "12h": start_time = now - timedelta(hours=12)
-    elif range == "24h": start_time = now - timedelta(hours=24)
-    elif range == "7d": start_time = now - timedelta(days=7)
-    elif range == "30d": start_time = now - timedelta(days=30)
+    if range == "15m":
+        start_time = now - timedelta(minutes=15)
+    elif range == "30m":
+        start_time = now - timedelta(minutes=30)
+    elif range == "1h":
+        start_time = now - timedelta(hours=1)
+    elif range == "3h":
+        start_time = now - timedelta(hours=3)
+    elif range == "6h":
+        start_time = now - timedelta(hours=6)
+    elif range == "12h":
+        start_time = now - timedelta(hours=12)
+    elif range == "24h":
+        start_time = now - timedelta(hours=24)
+    elif range == "7d":
+        start_time = now - timedelta(days=7)
+    elif range == "30d":
+        start_time = now - timedelta(days=30)
 
     checks = db.query(ServiceCheck).filter(
         ServiceCheck.service_id == service_id,

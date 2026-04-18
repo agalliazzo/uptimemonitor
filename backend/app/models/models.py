@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import List, Optional
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Float, Enum as SQLAlchemyEnum, Table
 from sqlalchemy.orm import relationship
 from backend.app.models.base import Base

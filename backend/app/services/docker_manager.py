@@ -2,7 +2,7 @@ import os
 import docker
 import logging
 from sqlalchemy.orm import Session
-from backend.app.models.models import Service, ServiceProtocol, Configuration
+from backend.app.models.models import Service, Configuration
 
 logger = logging.getLogger("uptime-monitor")
 DOCKER_IMAGE_PREFIX = "uptime-worker-"
@@ -57,7 +57,7 @@ class DockerService:
             logger.info(f"Building image {image_name}...")
             # Usiamo la directory dei worker come contesto di build
             build_context = os.path.dirname(os.path.abspath(dockerfile_path))
-            result = client.images.build(
+            client.images.build(
                 path=build_context,
                 dockerfile=os.path.basename(dockerfile_path),
                 tag=image_name,

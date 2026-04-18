@@ -11,7 +11,6 @@ from alembic import context
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
 
 from backend.app.models.base import Base
-from backend.app.models.models import User, Service, ServiceCheck, Configuration
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

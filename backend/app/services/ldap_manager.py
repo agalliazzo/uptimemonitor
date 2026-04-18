@@ -1,8 +1,8 @@
 import logging
-from typing import Optional, List, Dict, Any
+from typing import Optional, Dict, Any
 from ldap3 import Server, Connection, ALL, SUBTREE
 from sqlalchemy.orm import Session
-from backend.app.models.models import LdapConfig, LdapGroupMapping, User, Team, user_teams
+from backend.app.models.models import LdapConfig, LdapGroupMapping, User, Team
 
 logger = logging.getLogger("uptime-monitor")
 
@@ -116,7 +116,7 @@ class LdapManager:
             # Quindi sincronizziamo i team mappati.
             
             # Clear current teams that are managed by LDAP mappings
-            managed_team_ids = [m.team_id for m in mappings]
+            # managed_team_ids = [m.team_id for m in mappings]
             
             # Filter out teams that are not managed by LDAP if we want to keep them, 
             # but usually for LDAP sync we manage the whole set.
