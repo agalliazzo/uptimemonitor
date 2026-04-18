@@ -34,7 +34,32 @@ def upgrade() -> None:
     op.create_foreign_key('fk_services_team_id_teams', 'services', 'teams', ['team_id'], ['id'])
 
     # 4. Rimuovi team_id dalla tabella users
-    op.drop_constraint('fk_users_team_id_teams', 'users', type_='foreignkey')
+    # Usiamo un blocco SQL per rimuovere il vincolo se esiste, dato che il nome potrebbe variare o non essere esplicitamente definito
+    # In 0001 non è stato dato un nome esplicito, quindi Postgres lo ha generato (probabilmente users_team_id_fkey)
+    op.execute("""
+        DO $$ 
+        DECLARE 
+            constraint_name TEXT;
+        BEGIN 
+            SELECT conname INTO constraint_name
+            FROM pg_constraint con
+            JOIN pg_class rel ON rel.oid = con.conrelid
+            JOIN pg_namespace nsp ON nsp.oid = rel.relnamespace
+            WHERE nsp.nspname = 'public' 
+              AND rel.relname = 'users' 
+              AND con.contype = 'f'
+              AND EXISTS (
+                  SELECT 1 FROM pg_attribute a 
+                  WHERE a.attrelid = rel.oid 
+                    AND a.attnum = ANY(con.conkey) 
+                    AND a.attname = 'team_id'
+              );
+            
+            IF constraint_name IS NOT NULL THEN
+                EXECUTE 'ALTER TABLE users DROP CONSTRAINT ' || quote_ident(constraint_name);
+            END IF;
+        END $$;
+    """)
     op.drop_column('users', 'team_id')
 
 
