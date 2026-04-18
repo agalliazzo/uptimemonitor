@@ -33,6 +33,12 @@ body {
     }
   }
 
+  .input-group-text {
+    background-color: #1a1a1a;
+    border-color: #444444;
+    color: #bbbbbb;
+  }
+
   .nav-link {
     color: #bbbbbb;
     &.active {
