@@ -25,6 +25,7 @@ services:
       - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES}
       - INTERNAL_API_URL=${INTERNAL_API_URL}
       - WORKER_API_URL=${WORKER_API_URL}
+      - LOG_LEVEL=${LOG_LEVEL}
       # Per connettersi a un Docker host remoto, configurare via UI o passare qui
       # - DOCKER_HOST=tcp://192.168.2.3:2375
     volumes:

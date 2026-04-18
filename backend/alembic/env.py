@@ -1,5 +1,6 @@
 import os
 import sys
+import logging
 from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config
@@ -20,6 +21,15 @@ config = context.config
 # This line sets up loggers basically.
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
+
+# Sovrascrivi il livello di log se impostato tramite variabile d'ambiente
+log_level = os.getenv("LOG_LEVEL")
+if log_level:
+    level = getattr(logging, log_level.upper(), None)
+    if level is not None:
+        logging.getLogger("alembic").setLevel(level)
+        logging.getLogger("sqlalchemy").setLevel(level)
+        logging.getLogger().setLevel(level)
 
 # add your model's MetaData object here
 # for 'autogenerate' support

@@ -8,10 +8,14 @@ from alembic.config import Config
 from alembic import command
 
 import logging
+import os
 
 # Configurazione logging
+log_level_str = os.getenv("LOG_LEVEL", "WARNING").upper()
+log_level = getattr(logging, log_level_str, logging.WARNING)
+
 logging.basicConfig(
-    level=logging.WARNING,
+    level=log_level,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     handlers=[
         logging.StreamHandler()
