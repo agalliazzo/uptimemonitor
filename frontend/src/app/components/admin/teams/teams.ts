@@ -14,9 +14,10 @@ import { forkJoin } from 'rxjs';
 export class TeamsComponent implements OnInit {
   teams: any[] = [];
   users: any[] = [];
-  newTeam = {
+  teamForm = {
     name: ''
   };
+  editingTeam: any = null;
 
   constructor(private apiService: ApiService, private cdr: ChangeDetectorRef) {}
 
@@ -49,15 +50,39 @@ export class TeamsComponent implements OnInit {
   }
 
   createTeam(): void {
-    if (!this.newTeam.name) return;
+    if (!this.teamForm.name) return;
 
-    this.apiService.createTeam(this.newTeam).subscribe({
-      next: () => {
-        this.newTeam = { name: '' };
-        this.loadTeams();
-      },
-      error: (err) => console.error('Error creating team:', err)
-    });
+    if (this.editingTeam) {
+      this.apiService.updateTeam(this.editingTeam.id, this.teamForm).subscribe({
+        next: () => {
+          this.cancelEdit();
+          this.loadTeams();
+        },
+        error: (err) => console.error('Error updating team:', err)
+      });
+    } else {
+      this.apiService.createTeam(this.teamForm).subscribe({
+        next: () => {
+          this.teamForm = { name: '' };
+          this.loadTeams();
+        },
+        error: (err) => console.error('Error creating team:', err)
+      });
+    }
+  }
+
+  editTeam(team: any): void {
+    this.editingTeam = team;
+    this.teamForm = {
+      name: team.name
+    };
+  }
+
+  cancelEdit(): void {
+    this.editingTeam = null;
+    this.teamForm = {
+      name: ''
+    };
   }
 
   getTeamMembersCount(teamId: number): number {

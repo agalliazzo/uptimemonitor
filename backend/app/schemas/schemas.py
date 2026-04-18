@@ -9,6 +9,9 @@ class TeamBase(BaseModel):
 class TeamCreate(TeamBase):
     pass
 
+class TeamUpdate(BaseModel):
+    name: Optional[str] = None
+
 class Team(TeamBase):
     id: int
     model_config = ConfigDict(from_attributes=True)

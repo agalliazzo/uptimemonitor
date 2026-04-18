@@ -181,4 +181,13 @@ export class ApiService {
       })
     );
   }
+
+  updateTeam(id: number, team: any): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/teams/${id}`, team, { headers: this.getHeaders() }).pipe(
+      catchError(err => {
+        console.error(`Error updating team ${id}:`, err);
+        return throwError(() => err);
+      })
+    );
+  }
 }

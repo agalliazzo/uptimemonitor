@@ -1,7 +1,7 @@
 <div class="card shadow-sm">
   <div class="card-header d-flex justify-content-between align-items-center">
     <h5 class="mb-0">Gestione Team ({{ teams.length }})</h5>
-    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addTeamModal">
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addTeamModal" (click)="cancelEdit()">
       <i class="bi bi-plus-lg me-1"></i>Nuovo Team
     </button>
   </div>
@@ -26,6 +26,9 @@
               </span>
             </td>
             <td class="text-end">
+              <button (click)="editTeam(team)" class="btn btn-outline-primary btn-sm me-2" data-bs-toggle="modal" data-bs-target="#addTeamModal">
+                <i class="bi bi-pencil"></i>
+              </button>
               <button (click)="deleteTeam(team.id)" class="btn btn-outline-danger btn-sm">
                 <i class="bi bi-trash"></i>
               </button>
@@ -40,23 +43,25 @@
   </div>
 </div>
 
-<!-- Modal Aggiunta Team -->
+<!-- Modal Aggiunta/Modifica Team -->
 <div class="modal fade" id="addTeamModal" tabindex="-1">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Aggiungi Nuovo Team</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <h5 class="modal-title">{{ editingTeam ? 'Modifica Team' : 'Aggiungi Nuovo Team' }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" (click)="cancelEdit()"></button>
       </div>
       <div class="modal-body">
         <div class="mb-3">
           <label class="form-label">Nome Team</label>
-          <input type="text" class="form-control" [(ngModel)]="newTeam.name" placeholder="es. Sviluppo, IT, Marketing">
+          <input type="text" class="form-control" [(ngModel)]="teamForm.name" placeholder="es. Sviluppo, IT, Marketing">
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
-        <button type="button" class="btn btn-primary" (click)="createTeam()" data-bs-dismiss="modal">Salva</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" (click)="cancelEdit()">Annulla</button>
+        <button type="button" class="btn btn-primary" (click)="createTeam()" data-bs-dismiss="modal">
+          {{ editingTeam ? 'Aggiorna' : 'Salva' }}
+        </button>
       </div>
     </div>
   </div>

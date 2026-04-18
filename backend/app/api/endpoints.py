@@ -402,3 +402,18 @@ def delete_team(team_id: int, db: Session = Depends(get_db), current_user: User 
     db.delete(db_team)
     db.commit()
     return {"message": "Team deleted"}
+
+@router.put("/teams/{team_id}", response_model=schemas.Team)
+def update_team(team_id: int, team_in: schemas.TeamUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    db_team = db.query(Team).filter(Team.id == team_id).first()
+    if not db_team:
+        raise HTTPException(status_code=404, detail="Team not found")
+    
+    update_data = team_in.model_dump(exclude_unset=True)
+    for key, value in update_data.items():
+        setattr(db_team, key, value)
+    
+    db.add(db_team)
+    db.commit()
+    db.refresh(db_team)
+    return db_team
