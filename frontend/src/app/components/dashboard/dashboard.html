@@ -32,11 +32,16 @@
   </div>
 
   <div class="row g-3">
-    <div class="col-12" *ngFor="let service of services">
+    <div class="col-12" *ngFor="let service of services; trackBy: trackByServiceId">
       <div class="card shadow-sm">
         <div class="card-body d-flex align-items-center">
           <div class="flex-grow-1">
-            <h5 class="card-title mb-1">{{ service.name }}</h5>
+            <h5 class="card-title mb-1">
+              {{ service.name }}
+              <small class="text-muted fw-normal ms-1" style="font-size: 0.75rem;">
+                {{ service.hostname }}:{{ service.port }} ({{ service.protocol }})
+              </small>
+            </h5>
             <div class="d-flex align-items-center gap-2 mb-1" *ngIf="service.stats">
               <span class="text-success small fw-bold" [ngClass]="{'text-danger': service.stats.uptime_percentage < 99}">
                 {{ service.stats.uptime_percentage }}% uptime
@@ -45,18 +50,17 @@
                 • {{ service.stats.avg_latency }}ms
               </span>
             </div>
-            <p class="text-muted small mb-0">
-              {{ service.hostname }}:{{ service.port }} ({{ service.protocol }})
-              <span *ngIf="service.visibility !== 'PUBLIC'" class="badge ms-2" [ngClass]="{
-                'bg-warning text-dark': service.visibility === 'TEAM',
-                'bg-secondary': service.visibility === 'PRIVATE'
-              }">{{ service.visibility }}</span>
-              <span class="ms-2">
-                • Last seen online:
-                <span *ngIf="service.lastOnline" class="fw-bold">{{ service.lastOnline | date:'dd/MM/yyyy HH:mm:ss' }}</span>
-                <span *ngIf="!service.lastOnline" class="text-warning fw-bold">Never seen online</span>
-              </span>
-            </p>
+            <div class="text-muted small mb-0">
+              <div class="d-flex align-items-center">
+                <span>Last seen online:</span>
+                <span *ngIf="service.lastOnline" class="fw-bold ms-1">{{ service.lastOnline | date:'dd/MM/yyyy HH:mm:ss' }}</span>
+                <span *ngIf="!service.lastOnline" class="text-warning fw-bold ms-1">Never seen online</span>
+                <span *ngIf="service.visibility !== 'PUBLIC'" class="badge ms-2" [ngClass]="{
+                  'bg-warning text-dark': service.visibility === 'TEAM',
+                  'bg-secondary': service.visibility === 'PRIVATE'
+                }">{{ service.visibility }}</span>
+              </div>
+            </div>
           </div>
 
           <div class="mx-4 flex-grow-1" style="height: 40px;">

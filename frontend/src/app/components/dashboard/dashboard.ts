@@ -85,11 +85,43 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.apiService.getServices(this.isLoggedIn).subscribe({
       next: (data) => {
         console.log('Dashboard: Services received:', data);
-        this.services = [...data].map(s => ({
-          ...s,
-          chartData: this.getInitialChartData(),
-          status: 'unknown'
-        }));
+
+        // Se non ci sono servizi, resettiamo l'array
+        if (!data || data.length === 0) {
+          this.services = [];
+          this.lastUpdate = new Date();
+          this.cdr.detectChanges();
+          return;
+        }
+
+        // Se l'array è vuoto o la lunghezza è cambiata, resettiamo tutto
+        // Altrimenti, proviamo ad aggiornare i campi in-place per evitare il flash
+        if (this.services.length !== data.length) {
+          this.services = data.map(s => ({
+            ...s,
+            chartData: this.getInitialChartData(),
+            status: 'unknown'
+          }));
+        } else {
+          // Aggiorna solo i dati di base senza ricreare l'intero array
+          data.forEach((newService, index) => {
+            if (this.services[index].id === newService.id) {
+              this.services[index].name = newService.name;
+              this.services[index].hostname = newService.hostname;
+              this.services[index].port = newService.port;
+              this.services[index].protocol = newService.protocol;
+              this.services[index].visibility = newService.visibility;
+            } else {
+              // Se l'ordine è cambiato o gli ID non corrispondono, resettiamo l'intero array per sicurezza
+              this.services = data.map(s => ({
+                ...s,
+                chartData: this.getInitialChartData(),
+                status: 'unknown'
+              }));
+            }
+          });
+        }
+
         this.lastUpdate = new Date();
         this.cdr.detectChanges();
         this.services.forEach(s => this.loadServiceChecks(s));
@@ -100,19 +132,23 @@ export class DashboardComponent implements OnInit, OnDestroy {
     });
   }
 
+  trackByServiceId(index: number, service: any): number {
+    return service.id;
+  }
+
   loadServiceChecks(service: any) {
     const range = this.selectedRange;
 
     // Carica statistiche
     this.apiService.getServiceStats(service.id, range, this.isLoggedIn).subscribe(stats => {
       service.stats = stats;
-      this.updateServiceInList(service);
+      this.cdr.detectChanges();
     });
 
     // Carica last online
     this.apiService.getLastOnline(service.id, this.isLoggedIn).subscribe(lastOnline => {
       service.lastOnline = lastOnline ? lastOnline.timestamp : null;
-      this.updateServiceInList(service);
+      this.cdr.detectChanges();
     });
 
     this.apiService.getServiceChecks(service.id, range, this.isLoggedIn).subscribe(checks => {
@@ -136,18 +172,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
           }
         ]
       };
-      this.updateServiceInList(service);
+      this.cdr.detectChanges();
     });
   }
 
-  private updateServiceInList(service: any) {
-    const index = this.services.findIndex(s => s.id === service.id);
-    if (index !== -1) {
-      this.services[index] = { ...service };
-      this.services = [...this.services];
-      this.cdr.detectChanges();
-    }
-  }
 
   private generateTimeLabels(range: string): string[] {
     const labels: string[] = [];
