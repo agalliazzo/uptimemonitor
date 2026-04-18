@@ -6,10 +6,31 @@
     "LAST_UPDATE": "Ultimo aggiornamento",
     "LAST_ONLINE": "Ultimo rilevamento online",
     "NEVER_ONLINE": "Mai visto online",
+    "ADMIN_AREA": "Area Amministrazione",
+    "LOGIN": "Accedi",
+    "PREFERENCES": "Preferenze",
     "UPTIME": "Uptime",
     "AVG_LATENCY": "Latenza Media",
     "OFFLINE": "Offline",
-    "ONLINE": "Online"
+    "ONLINE": "Online",
+    "RANGES": {
+      "15M": "Ultimi 15 minuti",
+      "30M": "Ultimi 30 minuti",
+      "1H": "Ultima 1 ora",
+      "3H": "Ultime 3 ore",
+      "6H": "Ultime 6 ore",
+      "12H": "Ultime 12 ore",
+      "24H": "Ultime 24 ore",
+      "7D": "Ultimi 7 giorni",
+      "30D": "Ultimi 30 giorni"
+    },
+    "REFRESH_INTERVALS": {
+      "OFF": "Manuale",
+      "30S": "30 secondi",
+      "1M": "1 minuto",
+      "5M": "5 minuti",
+      "15M": "15 minuti"
+    }
   },
   "ADMIN": {
     "TITLE": "Area Amministrazione",
@@ -47,7 +68,12 @@
     "ADD_USER": "Aggiungi Utente",
     "NEW_USER": "Nuovo Utente",
     "EDIT_USER": "Modifica Utente",
-    "MULTI_SELECT_HINT": "Tieni premuto Ctrl (o Cmd) per selezionare più team"
+    "MULTI_SELECT_HINT": "Tieni premuto Ctrl (o Cmd) per selezionare piÃ¹ team",
+    "CHANGE_PASSWORD": "Cambia Password",
+    "OLD_PASSWORD": "Password Attuale",
+    "NEW_PASSWORD": "Nuova Password",
+    "CONFIRM_PASSWORD": "Conferma Nuova Password",
+    "UPDATE_PASSWORD": "Aggiorna Password"
   },
   "TEAMS": {
     "NEW_TEAM": "Nuovo Team",

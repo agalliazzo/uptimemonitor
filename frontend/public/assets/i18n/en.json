@@ -6,10 +6,31 @@
     "LAST_UPDATE": "Last update",
     "LAST_ONLINE": "Last seen online",
     "NEVER_ONLINE": "Never seen online",
+    "ADMIN_AREA": "Admin Area",
+    "LOGIN": "Login",
+    "PREFERENCES": "Preferences",
     "UPTIME": "Uptime",
     "AVG_LATENCY": "Avg Latency",
     "OFFLINE": "Offline",
-    "ONLINE": "Online"
+    "ONLINE": "Online",
+    "RANGES": {
+      "15M": "Last 15 minutes",
+      "30M": "Last 30 minutes",
+      "1H": "Last 1 hour",
+      "3H": "Last 3 hours",
+      "6H": "Last 6 hours",
+      "12H": "Last 12 hours",
+      "24H": "Last 24 hours",
+      "7D": "Last 7 days",
+      "30D": "Last 30 days"
+    },
+    "REFRESH_INTERVALS": {
+      "OFF": "Manual",
+      "30S": "30 seconds",
+      "1M": "1 minute",
+      "5M": "5 minutes",
+      "15M": "15 minutes"
+    }
   },
   "ADMIN": {
     "TITLE": "Admin Area",
@@ -47,7 +68,12 @@
     "ADD_USER": "Add User",
     "NEW_USER": "New User",
     "EDIT_USER": "Edit User",
-    "MULTI_SELECT_HINT": "Hold Ctrl (or Cmd) to select multiple teams"
+    "MULTI_SELECT_HINT": "Hold Ctrl (or Cmd) to select multiple teams",
+    "CHANGE_PASSWORD": "Change Password",
+    "OLD_PASSWORD": "Current Password",
+    "NEW_PASSWORD": "New Password",
+    "CONFIRM_PASSWORD": "Confirm New Password",
+    "UPDATE_PASSWORD": "Update Password"
   },
   "TEAMS": {
     "NEW_TEAM": "New Team",
