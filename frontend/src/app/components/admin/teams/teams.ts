@@ -18,6 +18,7 @@ export class TeamsComponent implements OnInit {
     name: ''
   };
   editingTeam: any = null;
+  showForm = false;
 
   constructor(private apiService: ApiService, private cdr: ChangeDetectorRef) {}
 
@@ -57,6 +58,7 @@ export class TeamsComponent implements OnInit {
         next: () => {
           this.cancelEdit();
           this.loadTeams();
+          this.cdr.detectChanges();
         },
         error: (err) => console.error('Error updating team:', err)
       });
@@ -64,10 +66,19 @@ export class TeamsComponent implements OnInit {
       this.apiService.createTeam(this.teamForm).subscribe({
         next: () => {
           this.teamForm = { name: '' };
+          this.showForm = false;
           this.loadTeams();
+          this.cdr.detectChanges();
         },
         error: (err) => console.error('Error creating team:', err)
       });
+    }
+  }
+
+  toggleForm(): void {
+    this.showForm = !this.showForm;
+    if (!this.showForm) {
+      this.cancelEdit();
     }
   }
 
@@ -76,6 +87,7 @@ export class TeamsComponent implements OnInit {
     this.teamForm = {
       name: team.name
     };
+    this.showForm = true;
   }
 
   cancelEdit(): void {
@@ -83,6 +95,7 @@ export class TeamsComponent implements OnInit {
     this.teamForm = {
       name: ''
     };
+    this.showForm = false;
   }
 
   getTeamMembersCount(teamId: number): number {
