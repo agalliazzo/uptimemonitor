@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from backend.app.models.models import User, Configuration, Service
+from backend.app.models.models import User, Configuration, Service, Team
 from backend.app.core.security import get_password_hash
 import logging
 
@@ -58,4 +58,12 @@ def init_initial_data(db: Session) -> None:
             protocol="PING"
         )
         db.add(cloudflare_dns)
+        db.commit()
+
+    # 4. Crea un team di default
+    team = db.query(Team).filter(Team.name == "Default Team").first()
+    if not team:
+        logger.info("Creating initial Default Team...")
+        team = Team(name="Default Team")
+        db.add(team)
         db.commit()
