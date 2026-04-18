@@ -22,6 +22,7 @@ lint-backend:
   stage: lint
   image: ghcr.io/astral-sh/uv:python3.11-bookworm-slim
   script:
+    - uv venv .venv
     - uv pip install ruff
     - ruff check .
   allow_failure: true
