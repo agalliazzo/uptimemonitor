@@ -24,6 +24,7 @@ lint-backend:
   script:
     - uv venv .venv
     - uv pip install ruff
+    - source .venv/bin/activate
     - ruff check .
   allow_failure: true
 
@@ -53,12 +54,12 @@ build-push-frontend:
     - docker build -t $IMAGE_TAG_FRONTEND -f Dockerfile .
     - docker push $IMAGE_TAG_FRONTEND
 
-build-push-workers:
-  extends: .docker-setup
-  stage: build
-  parallel:
-    matrix:
-      - WORKER_TYPE: [ping, http, https, ftp, ssh, ldap, mysql, postgresql]
-  script:
-    - docker build -t $IMAGE_TAG_WORKER_PREFIX-$WORKER_TYPE:$CI_COMMIT_REF_SLUG -f docker/workers/Dockerfile.$WORKER_TYPE .
-    - docker push $IMAGE_TAG_WORKER_PREFIX-$WORKER_TYPE:$CI_COMMIT_REF_SLUG
+#build-push-workers:
+#  extends: .docker-setup
+#  stage: build
+#  parallel:
+#    matrix:
+#      - WORKER_TYPE: [ping, http, https, ftp, ssh, ldap, mysql, postgresql]
+#  script:
+#    - docker build -t $IMAGE_TAG_WORKER_PREFIX-$WORKER_TYPE:$CI_COMMIT_REF_SLUG -f docker/workers/Dockerfile.$WORKER_TYPE .
+#    - docker push $IMAGE_TAG_WORKER_PREFIX-$WORKER_TYPE:$CI_COMMIT_REF_SLUG
