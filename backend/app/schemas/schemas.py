@@ -99,6 +99,39 @@ class Configuration(ConfigurationBase):
     id: int
     model_config = ConfigDict(from_attributes=True)
 
+# LDAP Config Schemas
+class LdapConfigBase(BaseModel):
+    enabled: int = 0
+    server_url: Optional[str] = None
+    base_dn: Optional[str] = None
+    bind_dn: Optional[str] = None
+    bind_password: Optional[str] = None
+    user_search_base: Optional[str] = None
+    user_filter: Optional[str] = "(sAMAccountName={username})"
+    group_search_base: Optional[str] = None
+    group_filter: Optional[str] = "(member={user_dn})"
+    group_name_attribute: Optional[str] = "cn"
+
+class LdapConfigUpdate(LdapConfigBase):
+    pass
+
+class LdapConfig(LdapConfigBase):
+    id: int
+    model_config = ConfigDict(from_attributes=True)
+
+# LDAP Group Mapping Schemas
+class LdapGroupMappingBase(BaseModel):
+    ldap_group: str
+    team_id: int
+
+class LdapGroupMappingCreate(LdapGroupMappingBase):
+    pass
+
+class LdapGroupMapping(LdapGroupMappingBase):
+    id: int
+    team_name: Optional[str] = None
+    model_config = ConfigDict(from_attributes=True)
+
 class Token(BaseModel):
     access_token: str
     token_type: str

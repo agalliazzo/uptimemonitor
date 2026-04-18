@@ -77,3 +77,25 @@ class Configuration(Base):
     id = Column(Integer, primary_key=True, index=True)
     key = Column(String, unique=True, index=True, nullable=False)
     value = Column(String, nullable=False)
+
+class LdapConfig(Base):
+    __tablename__ = "ldap_configs"
+    id = Column(Integer, primary_key=True, index=True)
+    enabled = Column(Integer, default=0) # 0=Disabled, 1=Enabled
+    server_url = Column(String)
+    base_dn = Column(String)
+    bind_dn = Column(String)
+    bind_password = Column(String)
+    user_search_base = Column(String)
+    user_filter = Column(String, default="(sAMAccountName={username})")
+    group_search_base = Column(String)
+    group_filter = Column(String, default="(member={user_dn})")
+    group_name_attribute = Column(String, default="cn")
+
+class LdapGroupMapping(Base):
+    __tablename__ = "ldap_group_mappings"
+    id = Column(Integer, primary_key=True, index=True)
+    ldap_group = Column(String, nullable=False)
+    team_id = Column(Integer, ForeignKey("teams.id"), nullable=False)
+    
+    team = relationship("Team")

@@ -191,6 +191,27 @@ export class ApiService {
     );
   }
 
+  // LDAP
+  getLdapConfig(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/ldap/config`, { headers: this.getHeaders() });
+  }
+
+  updateLdapConfig(config: any): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/ldap/config`, config, { headers: this.getHeaders() });
+  }
+
+  getLdapMappings(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/ldap/mappings`, { headers: this.getHeaders() });
+  }
+
+  createLdapMapping(mapping: any): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/ldap/mappings`, mapping, { headers: this.getHeaders() });
+  }
+
+  deleteLdapMapping(id: number): Observable<any> {
+    return this.http.delete<any>(`${this.apiUrl}/ldap/mappings/${id}`, { headers: this.getHeaders() });
+  }
+
   changePassword(data: any): Observable<any> {
     return this.http.put<any>(`${this.apiUrl}/users/me/password`, data, { headers: this.getHeaders() }).pipe(
       catchError(err => {

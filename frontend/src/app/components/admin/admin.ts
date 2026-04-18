@@ -18,6 +18,7 @@ export class AdminComponent {
     { label: 'Servizi', path: 'services', icon: 'bi-server' },
     { label: 'Team', path: 'teams', icon: 'bi-microsoft-teams' },
     { label: 'Utenti', path: 'users', icon: 'bi-people' },
+    { label: 'LDAP', path: 'ldap', icon: 'bi-shield-lock' },
     { label: 'Docker Config', path: 'docker', icon: 'bi-docker' }
   ];
 

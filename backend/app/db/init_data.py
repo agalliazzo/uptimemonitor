@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from backend.app.models.models import User, Configuration, Service, Team
+from backend.app.models.models import User, Configuration, Service, Team, LdapConfig
 from backend.app.core.security import get_password_hash
 import logging
 
@@ -68,4 +68,12 @@ def init_initial_data(db: Session) -> None:
         logger.info("Creating initial Default Team...")
         team = Team(name="Default Team")
         db.add(team)
+        db.commit()
+
+    # 5. Crea configurazione LDAP di default
+    ldap_config = db.query(LdapConfig).first()
+    if not ldap_config:
+        logger.info("Creating initial LDAP configuration...")
+        ldap_config = LdapConfig(enabled=0)
+        db.add(ldap_config)
         db.commit()

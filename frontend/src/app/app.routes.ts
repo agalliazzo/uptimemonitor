@@ -6,6 +6,7 @@ import { UsersComponent } from './components/admin/users/users';
 import { ServicesComponent } from './components/admin/services/services';
 import { DockerConfigComponent } from './components/admin/docker-config/docker-config';
 import { TeamsComponent } from './components/admin/teams/teams';
+import { LdapComponent } from './components/admin/ldap/ldap';
 import { authGuard } from './auth.guard';
 
 export const routes: Routes = [
@@ -20,6 +21,7 @@ export const routes: Routes = [
       { path: 'services', component: ServicesComponent },
       { path: 'teams', component: TeamsComponent },
       { path: 'docker', component: DockerConfigComponent },
+      { path: 'ldap', component: LdapComponent },
       { path: '', redirectTo: 'services', pathMatch: 'full' }
     ]
   },

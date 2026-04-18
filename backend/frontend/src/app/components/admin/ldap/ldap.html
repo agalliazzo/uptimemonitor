@@ -1,0 +1,135 @@
+<div class="container-fluid py-4">
+    <div *ngIf="message" class="alert" [ngClass]="isError ? 'alert-danger' : 'alert-success'" role="alert">
+        {{ message }}
+    </div>
+
+    <div class="row">
+        <!-- Configuration Card -->
+        <div class="col-md-7">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">LDAP / Active Directory Configuration</h5>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="ldapEnabled" [(ngModel)]="config.enabled" [ngModelOptions]="{standalone: true}" (change)="config.enabled = config.enabled ? 1 : 0">
+                        <label class="form-check-label text-white" for="ldapEnabled">Enabled</label>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form (ngSubmit)="saveConfig()">
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label class="form-label">Server URL</label>
+                                <input type="text" class="form-control" [(ngModel)]="config.server_url" name="server_url" placeholder="ldap://192.168.1.10">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Bind DN (Technical User)</label>
+                                <input type="text" class="form-control" [(ngModel)]="config.bind_dn" name="bind_dn" placeholder="CN=admin,CN=Users,DC=example,DC=com">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Bind Password</label>
+                                <input type="password" class="form-control" [(ngModel)]="config.bind_password" name="bind_password">
+                            </div>
+                        </div>
+                        <hr>
+                        <h6>User Search</h6>
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label class="form-label">Base DN</label>
+                                <input type="text" class="form-control" [(ngModel)]="config.base_dn" name="base_dn" placeholder="DC=example,DC=com">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">User Search Base (Optional)</label>
+                                <input type="text" class="form-control" [(ngModel)]="config.user_search_base" name="user_search_base" placeholder="OU=People,DC=example,DC=com">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">User Filter</label>
+                                <input type="text" class="form-control" [(ngModel)]="config.user_filter" name="user_filter">
+                                <small class="text-muted">Use {username} as placeholder</small>
+                            </div>
+                        </div>
+                        <hr>
+                        <h6>Group Search & Sync</h6>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Group Search Base (Optional)</label>
+                                <input type="text" class="form-control" [(ngModel)]="config.group_search_base" name="group_search_base">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Group Filter</label>
+                                <input type="text" class="form-control" [(ngModel)]="config.group_filter" name="group_filter">
+                                <small class="text-muted">Use {user_dn} or {username}</small>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Group Name Attribute</label>
+                                <input type="text" class="form-control" [(ngModel)]="config.group_name_attribute" name="group_name_attribute">
+                            </div>
+                        </div>
+
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-primary">Save Configuration</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mappings Card -->
+        <div class="col-md-5">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Group to Team Mappings</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive mb-4">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>LDAP Group</th>
+                                    <th>Target Team</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let m of mappings">
+                                    <td>{{ m.ldap_group }}</td>
+                                    <td><span class="badge bg-secondary">{{ m.team_name }}</span></td>
+                                    <td class="text-end">
+                                        <button class="btn btn-sm btn-outline-danger" (click)="deleteMapping(m.id)">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr *ngIf="mappings.length === 0">
+                                    <td colspan="3" class="text-center text-muted">No mappings defined</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="card bg-light border-0">
+                        <div class="card-body">
+                            <h6>Add New Mapping</h6>
+                            <div class="mb-3">
+                                <label class="form-label">LDAP Group Name</label>
+                                <input type="text" class="form-control" [(ngModel)]="newMapping.ldap_group" placeholder="e.g. IT_Admins">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Assign to Team</label>
+                                <select class="form-select" [(ngModel)]="newMapping.team_id">
+                                    <option *ngFor="let team of teams" [value]="team.id">{{ team.name }}</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-success w-100" (click)="addMapping()">Add Mapping</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

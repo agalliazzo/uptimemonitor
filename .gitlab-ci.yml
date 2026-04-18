@@ -1,0 +1,63 @@
+stages:
+  - lint
+  - build
+
+variables:
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
+  IMAGE_TAG_BACKEND: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_REF_SLUG
+  IMAGE_TAG_FRONTEND: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_REF_SLUG
+  IMAGE_TAG_WORKER_PREFIX: $CI_REGISTRY_IMAGE/worker
+
+.docker-setup:
+  image: docker:24.0.5
+  services:
+    - docker:24.0.5-dind
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+
+# --- STAGE: LINT ---
+
+lint-backend:
+  stage: lint
+  image: ghcr.io/astral-sh/uv:python3.11-bookworm-slim
+  script:
+    - uv pip install ruff
+    - ruff check .
+  allow_failure: true
+
+lint-frontend:
+  stage: lint
+  image: node:20-slim
+  script:
+    - cd frontend
+    - npm install
+    - npm run build -- --configuration development # Verifica compilazione TS
+  allow_failure: true
+
+# --- STAGE: BUILD & PUSH ---
+
+build-push-backend:
+  extends: .docker-setup
+  stage: build
+  script:
+    - docker build -t $IMAGE_TAG_BACKEND -f backend/Dockerfile .
+    - docker push $IMAGE_TAG_BACKEND
+
+build-push-frontend:
+  extends: .docker-setup
+  stage: build
+  script:
+    - cd frontend
+    - docker build -t $IMAGE_TAG_FRONTEND -f Dockerfile .
+    - docker push $IMAGE_TAG_FRONTEND
+
+build-push-workers:
+  extends: .docker-setup
+  stage: build
+  parallel:
+    matrix:
+      - WORKER_TYPE: [ping, http, https, ftp, ssh, ldap, mysql, postgresql]
+  script:
+    - docker build -t $IMAGE_TAG_WORKER_PREFIX-$WORKER_TYPE:$CI_COMMIT_REF_SLUG -f docker/workers/Dockerfile.$WORKER_TYPE .
+    - docker push $IMAGE_TAG_WORKER_PREFIX-$WORKER_TYPE:$CI_COMMIT_REF_SLUG

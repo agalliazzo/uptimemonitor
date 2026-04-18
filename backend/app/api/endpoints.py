@@ -5,10 +5,11 @@ from typing import List, Optional
 from jose import jwt, JWTError
 from backend.app.db.session import get_db
 from sqlalchemy import or_
-from backend.app.models.models import Service, ServiceCheck, User, Configuration, Team, ServiceVisibility
+from backend.app.models.models import Service, ServiceCheck, User, Configuration, Team, ServiceVisibility, LdapConfig, LdapGroupMapping
 from backend.app.schemas import schemas
 from backend.app.services.docker_manager import docker_service
 from backend.app.core import security
+from backend.app.services.ldap_manager import LdapManager
 from datetime import timedelta, datetime
 import logging
 
@@ -43,13 +44,23 @@ def get_current_user(db: Session = Depends(get_db), token: str = Depends(oauth2_
 
 @router.post("/login/access-token", response_model=schemas.Token)
 def login_access_token(db: Session = Depends(get_db), form_data: OAuth2PasswordRequestForm = Depends()):
-    user = db.query(User).filter(User.username == form_data.username).first()
-    if not user or not security.verify_password(form_data.password, user.hashed_password):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect username or password",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+    # Try LDAP first if enabled
+    ldap_user = LdapManager.authenticate(db, form_data.username, form_data.password)
+    if ldap_user:
+        user = LdapManager.sync_user(db, ldap_user)
+    else:
+        # Fallback to local user
+        user = db.query(User).filter(User.username == form_data.username).first()
+        if not user or not security.verify_password(form_data.password, user.hashed_password):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Incorrect username or password",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+    
+    if not user.is_active:
+        raise HTTPException(status_code=400, detail="Inactive user")
+
     access_token_expires = timedelta(minutes=security.ACCESS_TOKEN_EXPIRE_MINUTES)
     return {
         "access_token": security.create_access_token(
@@ -434,3 +445,59 @@ def update_team(team_id: int, team_in: schemas.TeamUpdate, db: Session = Depends
     db.commit()
     db.refresh(db_team)
     return db_team
+
+# LDAP Configuration endpoints
+@router.get("/ldap/config", response_model=schemas.LdapConfig)
+def get_ldap_config(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    config = db.query(LdapConfig).first()
+    if not config:
+        config = LdapConfig(enabled=0)
+        db.add(config)
+        db.commit()
+        db.refresh(config)
+    return config
+
+@router.put("/ldap/config", response_model=schemas.LdapConfig)
+def update_ldap_config(config_in: schemas.LdapConfigUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    config = db.query(LdapConfig).first()
+    if not config:
+        config = LdapConfig()
+        db.add(config)
+    
+    update_data = config_in.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(config, field, value)
+    
+    db.commit()
+    db.refresh(config)
+    return config
+
+@router.get("/ldap/mappings", response_model=List[schemas.LdapGroupMapping])
+def get_ldap_mappings(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    mappings = db.query(LdapGroupMapping).all()
+    result = []
+    for m in mappings:
+        mapping_dict = schemas.LdapGroupMapping.model_validate(m).model_dump()
+        mapping_dict["team_name"] = m.team.name if m.team else "Unknown"
+        result.append(mapping_dict)
+    return result
+
+@router.post("/ldap/mappings", response_model=schemas.LdapGroupMapping)
+def create_ldap_mapping(mapping_in: schemas.LdapGroupMappingCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    db_mapping = LdapGroupMapping(**mapping_in.model_dump())
+    db.add(db_mapping)
+    db.commit()
+    db.refresh(db_mapping)
+    
+    result = schemas.LdapGroupMapping.model_validate(db_mapping).model_dump()
+    result["team_name"] = db_mapping.team.name if db_mapping.team else "Unknown"
+    return result
+
+@router.delete("/ldap/mappings/{mapping_id}")
+def delete_ldap_mapping(mapping_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    db_mapping = db.query(LdapGroupMapping).filter(LdapGroupMapping.id == mapping_id).first()
+    if not db_mapping:
+        raise HTTPException(status_code=404, detail="Mapping not found")
+    db.delete(db_mapping)
+    db.commit()
+    return {"message": "Mapping deleted"}
