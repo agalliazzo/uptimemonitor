@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { ApiService } from '../../services/api';
@@ -14,7 +14,7 @@ import { ChartConfiguration, ChartOptions } from 'chart.js';
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss'
 })
-export class DashboardComponent implements OnInit {
+export class DashboardComponent implements OnInit, OnDestroy {
   services: any[] = [];
   timeRanges = [
     { label: 'Ultimi 15 minuti', value: '15m' },
@@ -28,6 +28,15 @@ export class DashboardComponent implements OnInit {
     { label: 'Ultimi 30 giorni', value: '30d' }
   ];
   selectedRange = '24h';
+  refreshIntervals = [
+    { label: 'Manuale', value: 0 },
+    { label: 'Ogni 30 secondi', value: 30000 },
+    { label: 'Ogni 1 minuto', value: 60000 },
+    { label: 'Ogni 5 minuti', value: 300000 },
+    { label: 'Ogni 15 minuti', value: 900000 }
+  ];
+  selectedRefreshInterval = 60000; // Default 1 minuto
+  private refreshTimer: any;
 
   constructor(
     private apiService: ApiService,
@@ -41,6 +50,33 @@ export class DashboardComponent implements OnInit {
 
   ngOnInit() {
     this.loadServices();
+    this.setupAutoRefresh();
+  }
+
+  ngOnDestroy() {
+    this.clearAutoRefresh();
+  }
+
+  setupAutoRefresh() {
+    this.clearAutoRefresh();
+    if (this.selectedRefreshInterval > 0) {
+      this.refreshTimer = setInterval(() => {
+        console.log('Dashboard: Auto-refreshing data...');
+        this.loadServices();
+      }, this.selectedRefreshInterval);
+    }
+  }
+
+  clearAutoRefresh() {
+    if (this.refreshTimer) {
+      clearInterval(this.refreshTimer);
+      this.refreshTimer = null;
+    }
+  }
+
+  onRefreshIntervalChange(interval: number) {
+    this.selectedRefreshInterval = interval;
+    this.setupAutoRefresh();
   }
 
   loadServices() {
