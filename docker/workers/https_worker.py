@@ -18,9 +18,8 @@ def check_https(host, port, timeout):
     try:
         start_time = time.time()
         # For basic monitoring, we consider it online if the server responds,
-        # nosec: B501
         # ignoring potential certificate errors (verify=False) to maximize compatibility.
-        requests.get(url, timeout=timeout, verify=False)
+        requests.get(url, timeout=timeout, verify=False) # nosec: B501
         latency = (time.time() - start_time) * 1000
         # As per specification: if it accepts the connection it is considered online
         return 1, latency
