@@ -1,6 +1,8 @@
 stages:
   - lint
+  - security
   - build
+  - dast
 
 variables:
   DOCKER_HOST: tcp://docker:2375
@@ -37,6 +39,34 @@ lint-frontend:
     - npm run build -- --configuration development # Verifica compilazione TS
   allow_failure: true
 
+# --- STAGE: SECURITY (SAST) ---
+
+sast-python-bandit:
+  stage: security
+  image: python:3.11-slim
+  script:
+    - pip install bandit
+    - bandit -r backend/ -x tests/
+    - bandit -r docker/workers/
+  allow_failure: true
+
+sast-semgrep:
+  stage: security
+  image: returntocorp/semgrep
+  variables:
+    SEMGREP_RULES: p/python p/javascript p/typescript p/owasp-top-10
+  script:
+    - semgrep scan --error --config auto
+  allow_failure: true
+
+sast-npm-audit:
+  stage: security
+  image: node:20-slim
+  script:
+    - cd frontend
+    - npm audit --audit-level=high
+  allow_failure: true
+
 # --- STAGE: BUILD & PUSH ---
 
 build-push-backend:
@@ -67,3 +97,27 @@ build-push-workers:
     - cd docker/workers
     - docker build -t $IMAGE_TAG_WORKER_PREFIX-$WORKER_TYPE:$CI_COMMIT_REF_SLUG -f Dockerfile.$WORKER_TYPE .
     - docker push $IMAGE_TAG_WORKER_PREFIX-$WORKER_TYPE:$CI_COMMIT_REF_SLUG
+
+# --- STAGE: DAST ---
+
+dast-zap-scan:
+  stage: dast
+  extends: .docker-setup
+  only: [main]
+  variables:
+    DOCKER_DRIVER: overlay2
+  script:
+    # Avviamo il database e il backend per lo scan
+    # Usiamo una rete docker temporanea
+    - docker network create zap-net
+    - docker run -d --name db-dast --network zap-net -e POSTGRES_PASSWORD=pass -e POSTGRES_USER=user -e POSTGRES_DB=uptime timescale/timescaledb:latest-pg16
+    - docker run -d --name backend-dast --network zap-net -e DATABASE_URL=postgresql://user:pass@db-dast:5432/uptime -e SECRET_KEY=test_secret $IMAGE_TAG_BACKEND
+    # Eseguiamo OWASP ZAP Baseline Scan
+    # Attendiamo che il backend sia pronto
+    - sleep 15
+    - docker run --network zap-net --rm -v $(pwd):/zap/wrk/:rw ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://backend-dast:8000 -r zap_report.html
+  artifacts:
+    when: always
+    paths:
+      - zap_report.html
+  allow_failure: true
