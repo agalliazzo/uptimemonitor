@@ -32,7 +32,7 @@ def run():
             "latency": latency
         }
         try:
-            requests.post(API_URL, json=payload)
+            requests.post(API_URL, json=payload, timeout=5)
         except Exception as e:
             print(f"Error sending check: {e}")
         

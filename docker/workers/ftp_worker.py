@@ -1,7 +1,8 @@
 import os
 import time
 import requests
-import ftplib
+# Ignore security issue on FTP
+import ftplib # nosec: B402
 
 SERVICE_ID = os.getenv("SERVICE_ID")
 HOSTNAME = os.getenv("HOSTNAME")
@@ -12,10 +13,10 @@ API_URL = os.getenv("API_URL")
 
 def check_ftp(host, port, timeout):
     try:
-        start_time = time.time()
-        ftp = ftplib.FTP()
-        ftp.connect(host, port, timeout=timeout)
-        ftp.quit()
+        start_time = time.time() # nosec: B321
+        ftp = ftplib.FTP() # nosec: B321
+        ftp.connect(host, port, timeout=timeout) # nosec: B321
+        ftp.quit() # nosec: B321
         latency = (time.time() - start_time) * 1000
         return 1, latency
     except Exception:
@@ -27,7 +28,7 @@ def run():
         status, latency = check_ftp(HOSTNAME, PORT, TIMEOUT)
         payload = { "service_id": int(SERVICE_ID), "status": status, "latency": latency }
         try:
-            requests.post(API_URL, json=payload)
+            requests.post(API_URL, json=payload, timeout=5)
         except Exception as e:
             print(f"Error sending check: {e}")
         time.sleep(REFRESH)

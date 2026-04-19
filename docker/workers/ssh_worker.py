@@ -26,7 +26,7 @@ def run():
         status, latency = check_ssh(HOSTNAME, PORT, TIMEOUT)
         payload = { "service_id": int(SERVICE_ID), "status": status, "latency": latency }
         try:
-            requests.post(API_URL, json=payload)
+            requests.post(API_URL, json=payload, timeout=5)
         except Exception as e:
             print(f"Error sending check: {e}")
         time.sleep(REFRESH)
