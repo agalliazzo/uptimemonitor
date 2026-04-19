@@ -56,7 +56,7 @@ sast-semgrep:
   variables:
     SEMGREP_RULES: p/python p/javascript p/typescript p/owasp-top-10
   script:
-    - semgrep scan --error --config auto
+    - semgrep ci --config auto
   allow_failure: true
 
 sast-npm-audit:
