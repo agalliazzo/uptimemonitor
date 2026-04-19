@@ -66,7 +66,7 @@ def login_access_token(db: Session = Depends(get_db), form_data: OAuth2PasswordR
         "access_token": security.create_access_token(
             user.username, expires_delta=access_token_expires
         ),
-        "token_type": "bearer",
+        "token_type": "bearer", # nosec: B105
     }
 
 @router.post("/worker/check", response_model=schemas.ServiceCheck)

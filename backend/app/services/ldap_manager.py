@@ -95,7 +95,7 @@ class LdapManager:
                 username=username,
                 is_active=1,
                 # LDAP users don't have a local password hash
-                hashed_password="LDAP_EXTERNAL_AUTH"
+                hashed_password="LDAP_EXTERNAL_AUTH" # nosec: B106
             )
             db.add(user)
             db.flush() # Get user ID

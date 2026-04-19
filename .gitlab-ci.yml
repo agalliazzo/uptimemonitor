@@ -52,7 +52,7 @@ sast-python-bandit:
 
 sast-semgrep:
   stage: security
-  image: returntocorp/semgrep
+  image: semgrep/semgrep
   variables:
     SEMGREP_RULES: p/python p/javascript p/typescript p/owasp-top-10
   script:
