@@ -40,6 +40,7 @@ lint-frontend:
 # --- STAGE: BUILD & PUSH ---
 
 build-push-backend:
+  only: [main]
   extends: .docker-setup
   stage: build
   script:
@@ -47,6 +48,7 @@ build-push-backend:
     - docker push $IMAGE_TAG_BACKEND
 
 build-push-frontend:
+  only: [main]
   extends: .docker-setup
   stage: build
   script:
@@ -55,6 +57,7 @@ build-push-frontend:
     - docker push $IMAGE_TAG_FRONTEND
 
 build-push-workers:
+  only: [main]
   extends: .docker-setup
   stage: build
   parallel:
